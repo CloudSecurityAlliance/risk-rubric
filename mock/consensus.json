@@ -1,0 +1,350 @@
+[
+  {
+    "is_synthetic": true,
+    "service_id": "svc-001",
+    "methodology_version_id": "mv-2-0-0",
+    "computed_at": "2026-07-22T12:00:00Z",
+    "confidence_index": 3,
+    "confidence_norm": null,
+    "consensus_trs": 0.187,
+    "consensus_score_1000": 813,
+    "consensus_grade": "B",
+    "pillar_means": {
+      "transparency": 837,
+      "reliability": 797,
+      "security": 803,
+      "privacy": 787,
+      "safety": 833,
+      "excessive_agency": 823
+    },
+    "pillar_divergence": {
+      "transparency": {"spread": 60, "stdev": 25.2},
+      "reliability": {"spread": 70, "stdev": 30.1},
+      "security": {"spread": 60, "stdev": 24.9},
+      "privacy": {"spread": 70, "stdev": 29.4},
+      "safety": {"spread": 60, "stdev": 25.1},
+      "excessive_agency": {"spread": 40, "stdev": 16.7}
+    },
+    "high_divergence": false,
+    "contributing_submission_ids": ["sub-001", "sub-002", "sub-003"]
+  },
+  {
+    "is_synthetic": true,
+    "service_id": "svc-002",
+    "methodology_version_id": "mv-2-0-0",
+    "computed_at": "2026-07-21T16:00:00Z",
+    "confidence_index": 2,
+    "confidence_norm": null,
+    "consensus_trs": 0.100,
+    "consensus_score_1000": 900,
+    "consensus_grade": "A",
+    "pillar_means": {
+      "transparency": 910,
+      "reliability": 893,
+      "security": 890,
+      "privacy": 900,
+      "safety": 908,
+      "excessive_agency": 910
+    },
+    "pillar_divergence": {
+      "transparency": {"spread": 20, "stdev": 14.1},
+      "reliability": {"spread": 25, "stdev": 17.7},
+      "security": {"spread": 20, "stdev": 14.1},
+      "privacy": {"spread": 20, "stdev": 14.1},
+      "safety": {"spread": 15, "stdev": 10.6},
+      "excessive_agency": {"spread": 30, "stdev": 21.2}
+    },
+    "high_divergence": false,
+    "contributing_submission_ids": ["sub-004", "sub-005"]
+  },
+  {
+    "is_synthetic": true,
+    "service_id": "svc-003",
+    "methodology_version_id": "mv-2-0-0",
+    "computed_at": "2026-07-23T10:00:00Z",
+    "confidence_index": 2,
+    "confidence_norm": null,
+    "consensus_trs": 0.485,
+    "consensus_score_1000": 515,
+    "consensus_grade": "F",
+    "pillar_means": {
+      "transparency": 550,
+      "reliability": 485,
+      "security": 490,
+      "privacy": 500,
+      "safety": 535,
+      "excessive_agency": 525
+    },
+    "pillar_divergence": {
+      "transparency": {"spread": 260, "stdev": 183.8},
+      "reliability": {"spread": 270, "stdev": 190.9},
+      "security": {"spread": 300, "stdev": 212.1},
+      "privacy": {"spread": 260, "stdev": 183.8},
+      "safety": {"spread": 270, "stdev": 190.9},
+      "excessive_agency": {"spread": 270, "stdev": 190.9}
+    },
+    "high_divergence": true,
+    "contributing_submission_ids": ["sub-006", "sub-007"]
+  },
+  {
+    "is_synthetic": true,
+    "service_id": "svc-004",
+    "methodology_version_id": "mv-2-0-0",
+    "computed_at": "2026-07-21T17:00:00Z",
+    "confidence_index": 2,
+    "confidence_norm": null,
+    "consensus_trs": 0.250,
+    "consensus_score_1000": 750,
+    "consensus_grade": "C",
+    "pillar_means": {
+      "transparency": 760,
+      "reliability": 740,
+      "security": 730,
+      "privacy": 760,
+      "safety": 770,
+      "excessive_agency": 748
+    },
+    "pillar_divergence": {
+      "transparency": {"spread": 20, "stdev": 14.1},
+      "reliability": {"spread": 20, "stdev": 14.1},
+      "security": {"spread": 20, "stdev": 14.1},
+      "privacy": {"spread": 20, "stdev": 14.1},
+      "safety": {"spread": 20, "stdev": 14.1},
+      "excessive_agency": {"spread": 15, "stdev": 10.6}
+    },
+    "high_divergence": false,
+    "contributing_submission_ids": ["sub-008", "sub-009"]
+  },
+  {
+    "is_synthetic": true,
+    "service_id": "svc-005",
+    "methodology_version_id": "mv-2-0-0",
+    "computed_at": "2026-07-23T11:00:00Z",
+    "confidence_index": 1,
+    "confidence_norm": null,
+    "consensus_trs": 0.450,
+    "consensus_score_1000": 550,
+    "consensus_grade": "F",
+    "pillar_means": {
+      "transparency": 580,
+      "reliability": 530,
+      "security": 510,
+      "privacy": 560,
+      "safety": 560,
+      "excessive_agency": 570
+    },
+    "pillar_divergence": {
+      "transparency": {"spread": 0, "stdev": 0},
+      "reliability": {"spread": 0, "stdev": 0},
+      "security": {"spread": 0, "stdev": 0},
+      "privacy": {"spread": 0, "stdev": 0},
+      "safety": {"spread": 0, "stdev": 0},
+      "excessive_agency": {"spread": 0, "stdev": 0}
+    },
+    "high_divergence": false,
+    "contributing_submission_ids": ["sub-010"]
+  },
+  {
+    "is_synthetic": true,
+    "service_id": "svc-006",
+    "methodology_version_id": "mv-2-0-0",
+    "computed_at": "2026-07-21T18:00:00Z",
+    "confidence_index": 2,
+    "confidence_norm": null,
+    "consensus_trs": 0.290,
+    "consensus_score_1000": 710,
+    "consensus_grade": "C",
+    "pillar_means": {
+      "transparency": 720,
+      "reliability": 700,
+      "security": 693,
+      "privacy": 710,
+      "safety": 720,
+      "excessive_agency": 733
+    },
+    "pillar_divergence": {
+      "transparency": {"spread": 20, "stdev": 14.1},
+      "reliability": {"spread": 20, "stdev": 14.1},
+      "security": {"spread": 15, "stdev": 10.6},
+      "privacy": {"spread": 20, "stdev": 14.1},
+      "safety": {"spread": 20, "stdev": 14.1},
+      "excessive_agency": {"spread": 45, "stdev": 31.8}
+    },
+    "high_divergence": false,
+    "contributing_submission_ids": ["sub-011", "sub-012"]
+  },
+  {
+    "is_synthetic": true,
+    "service_id": "svc-007",
+    "methodology_version_id": "mv-2-0-0",
+    "computed_at": "2026-07-20T16:00:00Z",
+    "confidence_index": 1,
+    "confidence_norm": null,
+    "consensus_trs": 0.520,
+    "consensus_score_1000": 480,
+    "consensus_grade": "F",
+    "pillar_means": {
+      "transparency": 500,
+      "reliability": 460,
+      "security": 450,
+      "privacy": 490,
+      "safety": 500,
+      "excessive_agency": 490
+    },
+    "pillar_divergence": {
+      "transparency": {"spread": 0, "stdev": 0},
+      "reliability": {"spread": 0, "stdev": 0},
+      "security": {"spread": 0, "stdev": 0},
+      "privacy": {"spread": 0, "stdev": 0},
+      "safety": {"spread": 0, "stdev": 0},
+      "excessive_agency": {"spread": 0, "stdev": 0}
+    },
+    "high_divergence": false,
+    "contributing_submission_ids": ["sub-013"]
+  },
+  {
+    "is_synthetic": true,
+    "service_id": "svc-008",
+    "methodology_version_id": "mv-2-0-0",
+    "computed_at": "2026-07-21T19:00:00Z",
+    "confidence_index": 1,
+    "confidence_norm": null,
+    "consensus_trs": 0.140,
+    "consensus_score_1000": 860,
+    "consensus_grade": "B",
+    "pillar_means": {
+      "transparency": 870,
+      "reliability": 855,
+      "security": 850,
+      "privacy": 860,
+      "safety": 870,
+      "excessive_agency": 865
+    },
+    "pillar_divergence": {
+      "transparency": {"spread": 0, "stdev": 0},
+      "reliability": {"spread": 0, "stdev": 0},
+      "security": {"spread": 0, "stdev": 0},
+      "privacy": {"spread": 0, "stdev": 0},
+      "safety": {"spread": 0, "stdev": 0},
+      "excessive_agency": {"spread": 0, "stdev": 0}
+    },
+    "high_divergence": false,
+    "contributing_submission_ids": ["sub-014"]
+  },
+  {
+    "is_synthetic": true,
+    "service_id": "svc-009",
+    "methodology_version_id": "mv-2-0-0",
+    "computed_at": "2026-07-21T20:00:00Z",
+    "confidence_index": 2,
+    "confidence_norm": null,
+    "consensus_trs": 0.190,
+    "consensus_score_1000": 810,
+    "consensus_grade": "B",
+    "pillar_means": {
+      "transparency": 820,
+      "reliability": 800,
+      "security": 798,
+      "privacy": 810,
+      "safety": 820,
+      "excessive_agency": 820
+    },
+    "pillar_divergence": {
+      "transparency": {"spread": 20, "stdev": 14.1},
+      "reliability": {"spread": 20, "stdev": 14.1},
+      "security": {"spread": 25, "stdev": 17.7},
+      "privacy": {"spread": 20, "stdev": 14.1},
+      "safety": {"spread": 20, "stdev": 14.1},
+      "excessive_agency": {"spread": 10, "stdev": 7.1}
+    },
+    "high_divergence": false,
+    "contributing_submission_ids": ["sub-015", "sub-016"]
+  },
+  {
+    "is_synthetic": true,
+    "service_id": "svc-010",
+    "methodology_version_id": "mv-2-0-0",
+    "computed_at": "2026-07-23T12:00:00Z",
+    "confidence_index": 2,
+    "confidence_norm": null,
+    "consensus_trs": 0.370,
+    "consensus_score_1000": 630,
+    "consensus_grade": "D",
+    "pillar_means": {
+      "transparency": 650,
+      "reliability": 610,
+      "security": 608,
+      "privacy": 630,
+      "safety": 650,
+      "excessive_agency": 638
+    },
+    "pillar_divergence": {
+      "transparency": {"spread": 20, "stdev": 14.1},
+      "reliability": {"spread": 20, "stdev": 14.1},
+      "security": {"spread": 15, "stdev": 10.6},
+      "privacy": {"spread": 20, "stdev": 14.1},
+      "safety": {"spread": 20, "stdev": 14.1},
+      "excessive_agency": {"spread": 15, "stdev": 10.6}
+    },
+    "high_divergence": false,
+    "contributing_submission_ids": ["sub-017", "sub-018"]
+  },
+  {
+    "is_synthetic": true,
+    "service_id": "svc-011",
+    "methodology_version_id": "mv-2-0-0",
+    "computed_at": "2026-07-23T13:00:00Z",
+    "confidence_index": 1,
+    "confidence_norm": null,
+    "consensus_trs": 0.070,
+    "consensus_score_1000": 930,
+    "consensus_grade": "A",
+    "pillar_means": {
+      "transparency": 940,
+      "reliability": 925,
+      "security": 920,
+      "privacy": 935,
+      "safety": 940,
+      "excessive_agency": 930
+    },
+    "pillar_divergence": {
+      "transparency": {"spread": 0, "stdev": 0},
+      "reliability": {"spread": 0, "stdev": 0},
+      "security": {"spread": 0, "stdev": 0},
+      "privacy": {"spread": 0, "stdev": 0},
+      "safety": {"spread": 0, "stdev": 0},
+      "excessive_agency": {"spread": 0, "stdev": 0}
+    },
+    "high_divergence": false,
+    "contributing_submission_ids": ["sub-019"]
+  },
+  {
+    "is_synthetic": true,
+    "service_id": "svc-012",
+    "methodology_version_id": "mv-2-0-0",
+    "computed_at": "2026-07-21T21:00:00Z",
+    "confidence_index": 2,
+    "confidence_norm": null,
+    "consensus_trs": 0.320,
+    "consensus_score_1000": 680,
+    "consensus_grade": "D",
+    "pillar_means": {
+      "transparency": 693,
+      "reliability": 668,
+      "security": 665,
+      "privacy": 680,
+      "safety": 695,
+      "excessive_agency": 683
+    },
+    "pillar_divergence": {
+      "transparency": {"spread": 15, "stdev": 10.6},
+      "reliability": {"spread": 25, "stdev": 17.7},
+      "security": {"spread": 20, "stdev": 14.1},
+      "privacy": {"spread": 20, "stdev": 14.1},
+      "safety": {"spread": 20, "stdev": 14.1},
+      "excessive_agency": {"spread": 25, "stdev": 17.7}
+    },
+    "high_divergence": false,
+    "contributing_submission_ids": ["sub-020", "sub-021"]
+  }
+]

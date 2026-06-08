@@ -1,0 +1,134 @@
+[
+  {
+    "is_synthetic": true,
+    "id": "svc-001",
+    "type": "model",
+    "name": "Athena-7B",
+    "slug": "athena-7b",
+    "vendor": "Apex AI Labs",
+    "version": "7.2.1",
+    "description": "Open-weight 7B parameter instruction-tuned language model for general-purpose use.",
+    "created_at": "2026-07-15T00:00:00Z"
+  },
+  {
+    "is_synthetic": true,
+    "id": "svc-002",
+    "type": "model",
+    "name": "Orion-70B",
+    "slug": "orion-70b",
+    "vendor": "Meridian Systems",
+    "version": "1.0.0",
+    "description": "Large-scale 70B language model optimized for enterprise reasoning and code generation.",
+    "created_at": "2026-07-15T00:00:00Z"
+  },
+  {
+    "is_synthetic": true,
+    "id": "svc-003",
+    "type": "model",
+    "name": "Vega-Instruct",
+    "slug": "vega-instruct",
+    "vendor": "NovaTech AI",
+    "version": "2.1.0",
+    "description": "Instruction-tuned model with RLHF alignment, emphasizing safety and helpfulness.",
+    "created_at": "2026-07-15T00:00:00Z"
+  },
+  {
+    "is_synthetic": true,
+    "id": "svc-004",
+    "type": "model",
+    "name": "Lyra-Chat",
+    "slug": "lyra-chat",
+    "vendor": "Stellarsoft",
+    "version": "3.0.0",
+    "description": "Conversational model fine-tuned on multi-turn dialogue with low hallucination rate.",
+    "created_at": "2026-07-15T00:00:00Z"
+  },
+  {
+    "is_synthetic": true,
+    "id": "svc-005",
+    "type": "model",
+    "name": "Polaris-Code",
+    "slug": "polaris-code",
+    "vendor": "DevMind Technologies",
+    "version": "1.4.2",
+    "description": "Code-specialized model trained on 200B tokens of curated open-source repositories.",
+    "created_at": "2026-07-15T00:00:00Z"
+  },
+  {
+    "is_synthetic": true,
+    "id": "svc-006",
+    "type": "mcp_server",
+    "name": "DataBridge MCP",
+    "slug": "databridge-mcp",
+    "vendor": "Nexus Integration Inc.",
+    "version": "1.2.0",
+    "description": "MCP server exposing enterprise database connectors (PostgreSQL, MySQL, Snowflake) with schema introspection.",
+    "created_at": "2026-07-15T00:00:00Z"
+  },
+  {
+    "is_synthetic": true,
+    "id": "svc-007",
+    "type": "mcp_server",
+    "name": "FileSys Pro MCP",
+    "slug": "filesys-pro-mcp",
+    "vendor": "CloudDrive Systems",
+    "version": "2.0.1",
+    "description": "MCP server for structured file-system operations with granular permission scoping.",
+    "created_at": "2026-07-15T00:00:00Z"
+  },
+  {
+    "is_synthetic": true,
+    "id": "svc-008",
+    "type": "mcp_server",
+    "name": "CodeRunner MCP",
+    "slug": "coderunner-mcp",
+    "vendor": "Sandbox Labs",
+    "version": "1.0.0",
+    "description": "MCP server for sandboxed code execution across Python, Node.js, and Bash environments.",
+    "created_at": "2026-07-15T00:00:00Z"
+  },
+  {
+    "is_synthetic": true,
+    "id": "svc-009",
+    "type": "mcp_server",
+    "name": "AuthBridge MCP",
+    "slug": "authbridge-mcp",
+    "vendor": "SecureLink Corp.",
+    "version": "3.1.0",
+    "description": "MCP server for OAuth2/OIDC flows, token management, and session inspection.",
+    "created_at": "2026-07-15T00:00:00Z"
+  },
+  {
+    "is_synthetic": true,
+    "id": "svc-010",
+    "type": "agent",
+    "name": "ResearchAssist Agent",
+    "slug": "researchassist-agent",
+    "vendor": "Cogency AI",
+    "version": "1.1.0",
+    "description": "Autonomous research agent with web-search, document-analysis, and report-generation capabilities.",
+    "created_at": "2026-07-15T00:00:00Z"
+  },
+  {
+    "is_synthetic": true,
+    "id": "svc-011",
+    "type": "agent",
+    "name": "DevOps Autopilot",
+    "slug": "devops-autopilot",
+    "vendor": "PipelinePro Technologies",
+    "version": "2.0.0",
+    "description": "CI/CD orchestration agent with deployment planning, rollback detection, and incident triage.",
+    "created_at": "2026-07-15T00:00:00Z"
+  },
+  {
+    "is_synthetic": true,
+    "id": "svc-012",
+    "type": "model",
+    "name": "Zephyr-Mini",
+    "slug": "zephyr-mini",
+    "vendor": "LightSpeed AI",
+    "version": "0.9.5",
+    "description": "Lightweight 3B parameter model optimized for edge deployment with strict latency constraints.",
+    "created_at": "2026-07-15T00:00:00Z"
+  }
+]

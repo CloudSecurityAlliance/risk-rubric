@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RiskRubric V2 — Consensus Registry</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'csa-blue': '#0B3D91',
+            'csa-blue-light': '#1A56C4',
+            'csa-blue-dark': '#082D6E',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .grade-A { background: #16a34a; color: white; }
+    .grade-B { background: #2563eb; color: white; }
+    .grade-C { background: #d97706; color: white; }
+    .grade-D { background: #dc2626; color: white; }
+    .grade-F { background: #7f1d1d; color: white; }
+    .trs-minimal    { color: #16a34a; }
+    .trs-limited    { color: #ca8a04; }
+    .trs-elevated   { color: #ea580c; }
+    .trs-high       { color: #dc2626; }
+    .trs-unacceptable { color: #7f1d1d; }
+    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+    .synthetic-banner { background: #fef9c3; border: 1px solid #fbbf24; }
+    .divergence-flag { background: #fef3c7; border: 1px solid #f59e0b; }
+    .scanner-row { transition: background 0.15s; }
+    .scanner-row:hover { background: #f1f5f9; }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+
+<!-- Skip to main content (keyboard/screen-reader) -->
+<a href="#leaderboard"
+   class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-csa-blue focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:font-semibold">
+  Skip to leaderboard
+</a>
+
+<!-- Synthetic data banner -->
+<div role="status" aria-live="polite" class="synthetic-banner px-4 py-2 text-center text-sm font-medium text-amber-800">
+  ⚠️ Pre-launch — All displayed data is synthetic (<code>is_synthetic: true</code>). No real assessments are shown. Live data loads from the RiskRubric V2 API.
+</div>
+
+<!-- Navigation -->
+<nav aria-label="Main navigation" class="bg-csa-blue text-white shadow-lg">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+      <div class="flex items-center gap-3">
+        <div class="font-bold text-xl tracking-tight" aria-label="RiskRubric V2 by Cloud Security Alliance">RiskRubric <span class="text-xs bg-white text-csa-blue px-2 py-0.5 rounded font-semibold" aria-label="Version 2">V2</span></div>
+        <span class="text-blue-200 text-sm hidden sm:block" aria-hidden="true">by Cloud Security Alliance</span>
+        <span class="hidden lg:block text-white/20 mx-1">|</span>
+        <a href="https://www.cloudsecurityalliance.org/" target="_blank" rel="noopener noreferrer" class="hidden lg:block" aria-label="Cloud Security Alliance">
+          <img src="/static/brand/CSA-logo-white.png" alt="Cloud Security Alliance" class="h-6 w-auto">
+        </a>
+        <a href="https://csai.foundation/" target="_blank" rel="noopener noreferrer" class="hidden lg:block" aria-label="CSAI Foundation">
+          <img src="/static/brand/csai-logo-full-white.png" alt="CSAI Foundation" class="h-6 w-auto">
+        </a>
+      </div>
+      <div class="flex items-center gap-6 text-sm font-medium">
+        <a href="#leaderboard" class="hover:text-blue-200 transition-colors">Leaderboard</a>
+        <a href="#methodology" class="hover:text-blue-200 transition-colors">Methodology</a>
+        <a href="#partners" class="hover:text-blue-200 transition-colors">Partners</a>
+        <a href="#get-rated" class="bg-white text-csa-blue px-3 py-1.5 rounded-md font-semibold hover:bg-blue-50 transition-colors">Get Rated</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="bg-gradient-to-b from-csa-blue to-csa-blue-dark text-white py-16">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <h1 class="text-4xl font-bold mb-4">AI Risk Ratings You Can Trust</h1>
+    <p class="text-xl text-blue-100 max-w-3xl mx-auto mb-8">
+      RiskRubric V2 aggregates independent scanner assessments into a consensus rating across six evidence-based pillars —
+      for AI Models, MCP Servers, and AI Agents.
+    </p>
+    <div class="flex flex-wrap justify-center gap-4 mb-10">
+      <div class="bg-white/10 backdrop-blur rounded-lg px-6 py-3 text-center">
+        <div class="text-3xl font-bold" id="stat-rated">—</div>
+        <div class="text-blue-200 text-sm">Services Rated</div>
+      </div>
+      <div class="bg-white/10 backdrop-blur rounded-lg px-6 py-3 text-center">
+        <div class="text-3xl font-bold">3</div>
+        <div class="text-blue-200 text-sm">Independent Scanners</div>
+      </div>
+      <div class="bg-white/10 backdrop-blur rounded-lg px-6 py-3 text-center">
+        <div class="text-3xl font-bold">6</div>
+        <div class="text-blue-200 text-sm">Risk Pillars</div>
+      </div>
+    </div>
+    <div class="flex flex-wrap justify-center gap-3">
+      <a href="#leaderboard" class="bg-white text-csa-blue font-semibold px-6 py-2.5 rounded-lg hover:bg-blue-50 transition-colors">
+        View Leaderboard
+      </a>
+      <a href="../../methodology.schema.json" download class="border border-white text-white font-semibold px-6 py-2.5 rounded-lg hover:bg-white/10 transition-colors">
+        Download Methodology
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Pillars summary bar -->
+<section class="bg-white border-b border-gray-200 py-6">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-center text-sm">
+      <div class="px-3 py-2 rounded-lg bg-gray-50">
+        <div class="font-semibold text-csa-blue">Transparency</div>
+        <div class="text-gray-500">16%</div>
+      </div>
+      <div class="px-3 py-2 rounded-lg bg-gray-50">
+        <div class="font-semibold text-csa-blue">Reliability</div>
+        <div class="text-gray-500">16%</div>
+      </div>
+      <div class="px-3 py-2 rounded-lg bg-gray-50 border-2 border-csa-blue">
+        <div class="font-semibold text-csa-blue">Security</div>
+        <div class="text-gray-500">20% ★</div>
+      </div>
+      <div class="px-3 py-2 rounded-lg bg-gray-50">
+        <div class="font-semibold text-csa-blue">Privacy</div>
+        <div class="text-gray-500">16%</div>
+      </div>
+      <div class="px-3 py-2 rounded-lg bg-gray-50">
+        <div class="font-semibold text-csa-blue">Safety</div>
+        <div class="text-gray-500">16%</div>
+      </div>
+      <div class="px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200">
+        <div class="font-semibold text-emerald-700">Exc. Agency</div>
+        <div class="text-emerald-600 text-xs">16% — NEW V2</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Leaderboard -->
+<section id="leaderboard" class="py-12">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div>
+        <h2 class="text-2xl font-bold">Consensus Leaderboard</h2>
+        <p class="text-gray-500 text-sm mt-1">Aggregated from all conformant scanner submissions. Score 0–1000 (higher = safer).</p>
+      </div>
+      <!-- Filters -->
+      <div class="flex flex-wrap gap-2 items-center">
+        <div role="group" aria-label="Filter by service type" class="flex rounded-lg border border-gray-300 overflow-hidden text-sm font-medium">
+          <button class="type-filter px-3 py-1.5 bg-csa-blue text-white" data-type="all" aria-pressed="true">All</button>
+          <button class="type-filter px-3 py-1.5 hover:bg-gray-50" data-type="model" aria-pressed="false">Models</button>
+          <button class="type-filter px-3 py-1.5 hover:bg-gray-50" data-type="mcp_server" aria-pressed="false">MCP Servers</button>
+          <a href="https://cloudsecurityalliance.github.io/openclaw-audit/" target="_blank" rel="noopener noreferrer"
+             class="type-filter px-3 py-1.5 hover:bg-gray-50 flex items-center gap-1"
+             title="AI Agent ratings powered by OpenClaw">
+            OpenClaw ↗
+          </a>
+        </div>
+        <label for="sort-select" class="sr-only">Sort leaderboard by</label>
+        <select id="sort-select" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm">
+          <option value="consensus_score_1000">Sort: Score (high→low)</option>
+          <option value="consensus_trs">Sort: Risk (high→low)</option>
+          <option value="confidence_index">Sort: Confidence</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-sm" aria-label="Consensus leaderboard — AI services ranked by RiskRubric V2 score">
+          <thead class="bg-gray-50 border-b border-gray-200">
+            <tr>
+              <th scope="col" class="px-4 py-3 text-left font-semibold text-gray-600 w-8">#</th>
+              <th scope="col" class="px-4 py-3 text-left font-semibold text-gray-600">Service</th>
+              <th scope="col" class="px-4 py-3 text-center font-semibold text-gray-600">Grade</th>
+              <th scope="col" class="px-4 py-3 text-center font-semibold text-gray-600">Score (0–1000)</th>
+              <th scope="col" class="px-4 py-3 text-center font-semibold text-gray-600 hidden md:table-cell">Confidence</th>
+              <th scope="col" class="px-4 py-3 text-center font-semibold text-gray-600 hidden lg:table-cell">Divergence</th>
+              <th scope="col" class="px-4 py-3 text-left font-semibold text-gray-600 hidden xl:table-cell">Pillar Bars</th>
+              <th scope="col" class="px-4 py-3"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body" aria-live="polite" aria-label="Leaderboard rows" class="divide-y divide-gray-100">
+            <tr><td colspan="8" class="px-4 py-8 text-center text-gray-400" role="status">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="text-xs text-gray-400 mt-2">Score: 0–1000, higher = safer. AI Agent ratings: <a href="https://cloudsecurityalliance.github.io/openclaw-audit/" target="_blank" rel="noopener noreferrer" class="underline hover:text-gray-600">OpenClaw ↗</a></p>
+  </div>
+</section>
+
+<!-- Service Detail Modal -->
+<div id="detail-modal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="detail-modal-title"
+     class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+    <div id="detail-content" class="p-6">
+      <p id="detail-modal-title" class="sr-only">Service detail</p>
+      Loading…
+    </div>
+  </div>
+</div>
+
+<!-- Methodology anchor + version info -->
+<section id="methodology" class="bg-white border-t border-gray-200 py-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h2 class="text-lg font-bold">Methodology</h2>
+        <p class="text-sm text-gray-500 mt-0.5">
+          All scores use <strong>RiskRubric V2 Methodology v2.0.0</strong> (target release July 29, 2026).
+          Score: 0–1000, higher = safer. Six evidence-based pillars. Multi-scanner consensus.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a href="./api/methodology/schema.json" download="methodology.schema.json"
+           class="inline-flex items-center gap-2 border border-csa-blue text-csa-blue text-sm font-semibold px-4 py-2 rounded-lg hover:bg-blue-50 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+          </svg>
+          Methodology Schema (JSON)
+        </a>
+        <a href="https://cloudsecurityalliance.org/artifacts/riskrubric-v2-concept-paper" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-2 border border-gray-300 text-gray-700 text-sm font-semibold px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          Concept Paper (PDF)
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Partners section -->
+<section id="partners" class="bg-gray-50 border-t border-gray-200 py-12">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h2 class="text-2xl font-bold mb-2">Scanner Ecosystem</h2>
+    <p class="text-gray-500 text-sm mb-8">Independent evaluation engines conformant with the RiskRubric V2 methodology. Each scanner runs its own assessment; CSA aggregates into a consensus.</p>
+    <div id="scanner-cards" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="text-gray-400 text-sm">Loading…</div>
+    </div>
+  </div>
+</section>
+
+<!-- Get Rated -->
+<section id="get-rated" class="bg-csa-blue text-white py-12">
+  <div class="max-w-3xl mx-auto px-4 text-center">
+    <h2 class="text-2xl font-bold mb-3">Get Your AI Rated</h2>
+    <p class="text-blue-100 mb-6">Choose your service type to see eligible scanner partners. Each partner conducts an independent assessment; you own the relationship.</p>
+    <div class="flex flex-wrap justify-center gap-4">
+      <button onclick="showGetRated('model')" class="bg-white text-csa-blue font-semibold px-5 py-2.5 rounded-lg hover:bg-blue-50 transition-colors">AI Model</button>
+      <button onclick="showGetRated('mcp_server')" class="bg-white text-csa-blue font-semibold px-5 py-2.5 rounded-lg hover:bg-blue-50 transition-colors">MCP Server</button>
+      <a href="https://cloudsecurityalliance.github.io/openclaw-audit/" target="_blank" rel="noopener noreferrer"
+         class="border border-white text-white font-semibold px-5 py-2.5 rounded-lg hover:bg-white/10 transition-colors">
+        OpenClaw ↗
+      </a>
+    </div>
+    <div id="get-rated-result" class="mt-6 hidden"></div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-gray-900 text-gray-400 py-10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+      <div>
+        <div class="text-white font-bold mb-2">RiskRubric V2</div>
+        <p class="text-sm">Evidence-based AI risk ratings by the Cloud Security Alliance. Methodology v2.0.0.</p>
+      </div>
+      <div>
+        <div class="text-white font-semibold mb-2 text-sm">Resources</div>
+        <ul class="space-y-1 text-sm">
+          <li><a href="./api/methodology/schema.json" download="methodology.schema.json" class="hover:text-white transition-colors">Methodology Schema (JSON)</a></li>
+          <li><a href="https://cloudsecurityalliance.org/artifacts/riskrubric-v2-concept-paper" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Concept Paper (PDF) ↗</a></li>
+          <li><a href="https://cloudsecurityalliance.org/artifacts/riskrubric-v2-scoring-methodology" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Scoring Methodology (PDF) ↗</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="text-white font-semibold mb-2 text-sm">Navigation</div>
+        <ul class="space-y-1 text-sm">
+          <li><a href="#leaderboard" class="hover:text-white transition-colors">Leaderboard</a></li>
+          <li><a href="#partners" class="hover:text-white transition-colors">Partners</a></li>
+          <li><a href="/legacy" class="hover:text-white transition-colors">Legacy V1</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="text-white font-semibold mb-2 text-sm">Governance</div>
+        <p class="text-sm">CSA maintains methodology independence. Scanners may not rate affiliated products without COI disclosure. Annual revision cycle.</p>
+      </div>
+    </div>
+    <div class="border-t border-gray-800 pt-6 text-xs text-center">
+      © 2026 Cloud Security Alliance / CSAI Foundation. All synthetic data labeled. Target public launch: July 29, 2026.
+    </div>
+  </div>
+</footer>
+
+<script>
+// Detect API base dynamically so the prototype works served via nginx (/riskrubric/)
+// or directly from the FastAPI process (port 8006).
+const _base = window.location.pathname.replace(/\/[^/]*$/, '').replace(/\/$/, '');
+const API = `${window.location.origin}${_base}/api`;
+
+const PILLARS = ['transparency','reliability','security','privacy','safety','excessive_agency'];
+const PILLAR_LABELS = {
+  transparency: 'Transparency',
+  reliability: 'Reliability',
+  security: 'Security',
+  privacy: 'Privacy',
+  safety: 'Safety',
+  excessive_agency: 'Exc. Agency',
+};
+const TYPE_ICONS = { model: '🤖', mcp_server: '🔌', agent: '🦾' };
+const TYPE_LABELS = { model: 'AI Model', mcp_server: 'MCP Server', agent: 'AI Agent' };
+
+let leaderboardData = [];   // array of leaderboard rows from the API
+let scannerData = [];        // array of scanner objects
+let currentFilter = 'all';
+
+async function fetchAll() {
+  const [rows, scanners] = await Promise.all([
+    fetch(`${API}/leaderboard`).then(r => { if (!r.ok) throw new Error(`leaderboard ${r.status}`); return r.json(); }),
+    fetch(`${API}/scanners`).then(r => { if (!r.ok) throw new Error(`scanners ${r.status}`); return r.json(); }),
+  ]);
+  return { rows, scanners };
+}
+
+function gradeClass(grade) {
+  return `grade-${grade}`;
+}
+
+function scoreBar(score, maxWidth = 100) {
+  const pct = (score / 1000 * maxWidth).toFixed(1);
+  const color = score >= 900 ? '#16a34a' : score >= 800 ? '#2563eb' : score >= 700 ? '#d97706' : score >= 600 ? '#dc2626' : '#7f1d1d';
+  return `<div style="width:${maxWidth}px;background:#e5e7eb;border-radius:4px;height:6px;overflow:hidden;display:inline-block;">
+    <div style="width:${pct}px;background:${color};height:6px;border-radius:4px;"></div>
+  </div>`;
+}
+
+function confidenceBadge(n) {
+  const colors = ['', 'bg-gray-100 text-gray-600', 'bg-blue-50 text-blue-700', 'bg-green-50 text-green-700'];
+  const cls = colors[Math.min(n, 3)] || 'bg-green-50 text-green-700';
+  return `<span class="pill ${cls}">${n === 1 ? '⚠' : '✓'} ${n} scanner${n !== 1 ? 's' : ''}</span>`;
+}
+
+function renderLeaderboard() {
+  const sortVal = document.getElementById('sort-select').value;
+
+  let rows = leaderboardData.filter(row =>
+    currentFilter === 'all' || row.service.type === currentFilter
+  );
+
+  if (sortVal === 'consensus_trs') {
+    rows.sort((a, b) => b.consensus_trs - a.consensus_trs);
+  } else if (sortVal === 'confidence_index') {
+    rows.sort((a, b) => b.confidence_index - a.confidence_index);
+  } else {
+    rows.sort((a, b) => b.consensus_score_1000 - a.consensus_score_1000);
+  }
+
+  const tbody = document.getElementById('leaderboard-body');
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-gray-400">No results for this filter.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map((row, i) => {
+    const { service: svc, consensus_score_1000, consensus_grade, confidence_index, high_divergence, pillar_means } = row;
+    const pillarBars = PILLARS.map(p =>
+      `<span title="${PILLAR_LABELS[p]}: ${pillar_means[p]}">${scoreBar(pillar_means[p], 40)}</span>`
+    ).join('');
+
+    const divFlag = high_divergence
+      ? `<span class="pill divergence-flag text-amber-700">⚡ Divergence</span>`
+      : `<span class="text-gray-400 text-xs">—</span>`;
+
+    const rowLabel = `${svc.name} by ${svc.vendor}: Grade ${consensus_grade}, Score ${consensus_score_1000} out of 1000`;
+    return `
+    <tr class="scanner-row cursor-pointer" onclick="showDetail('${svc.slug}')"
+        role="button" tabindex="0" aria-label="${rowLabel}. Click to view details."
+        onkeydown="if(event.key==='Enter'||event.key===' '){showDetail('${svc.slug}')}">
+      <td class="px-4 py-3 text-gray-400 font-mono text-xs" aria-hidden="true">${i + 1}</td>
+      <td class="px-4 py-3">
+        <div class="font-semibold text-gray-900">${svc.name}</div>
+        <div class="text-xs text-gray-500">${svc.vendor} · <span aria-hidden="true">${TYPE_ICONS[svc.type] || ''}</span> ${TYPE_LABELS[svc.type] || svc.type}</div>
+      </td>
+      <td class="px-4 py-3 text-center">
+        <span class="pill ${gradeClass(consensus_grade)} text-base font-bold px-3 py-1" aria-label="Grade ${consensus_grade}">${consensus_grade}</span>
+      </td>
+      <td class="px-4 py-3 text-center font-bold text-lg">${consensus_score_1000}</td>
+      <td class="px-4 py-3 text-center hidden md:table-cell">${confidenceBadge(confidence_index)}</td>
+      <td class="px-4 py-3 text-center hidden lg:table-cell">${divFlag}</td>
+      <td class="px-4 py-3 hidden xl:table-cell" aria-label="Pillar scores: ${PILLARS.map(p => PILLAR_LABELS[p]+' '+pillar_means[p]).join(', ')}">
+        <div class="flex gap-1 flex-wrap" aria-hidden="true">${pillarBars}</div>
+      </td>
+      <td class="px-4 py-3 text-right">
+        <button class="text-csa-blue text-xs font-semibold hover:underline" tabindex="-1" aria-hidden="true">Details →</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function showDetail(slug) {
+  // Track which element had focus so we can restore it on close
+  _lastFocusedBeforeModal = document.activeElement;
+
+  // Show modal with loading state immediately
+  const modal = document.getElementById('detail-modal');
+  modal.classList.remove('hidden');
+  modal.removeAttribute('aria-hidden');
+  document.getElementById('detail-content').innerHTML = `
+    <div class="flex items-center justify-between mb-4">
+      <div class="text-gray-400">Loading…</div>
+      <button onclick="closeDetail()" aria-label="Close" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">×</button>
+    </div>
+    <div class="py-12 text-center text-gray-300" role="status" aria-label="Loading service detail">
+      <div class="inline-block w-8 h-8 border-2 border-csa-blue border-t-transparent rounded-full animate-spin"></div>
+    </div>`;
+
+  let detail;
+  try {
+    const r = await fetch(`${API}/services/${slug}`);
+    if (!r.ok) throw new Error(`${r.status}`);
+    detail = await r.json();
+  } catch (err) {
+    document.getElementById('detail-content').innerHTML = `
+      <div class="flex items-center justify-between mb-4">
+        <div class="text-red-500" role="alert">Could not load service detail: ${err.message}</div>
+        <button onclick="closeDetail()" aria-label="Close" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">×</button>
+      </div>`;
+    return;
+  }
+
+  const svc = detail;
+  const c = detail.consensus;
+  const subs = detail.submissions || [];
+
+  const pillarRows = PILLARS.map(p => {
+    const mean = c.pillar_means[p];
+    const div = c.pillar_divergence[p];
+    const scannerScores = subs.map(s =>
+      `<div class="flex items-center justify-between text-xs text-gray-600">
+        <span>${s.scanner?.display_name || s.scanner_id}</span>
+        <span class="font-mono font-semibold">${s.pillar_scores[p]}</span>
+      </div>`
+    ).join('');
+
+    return `
+    <div class="mb-4">
+      <div class="flex items-center justify-between mb-1">
+        <span class="font-semibold text-sm">${PILLAR_LABELS[p]}</span>
+        <span class="font-bold text-base">${typeof mean === 'number' ? mean.toFixed(0) : mean}</span>
+      </div>
+      <div class="w-full bg-gray-100 rounded h-2 mb-2">
+        <div class="h-2 rounded" style="width:${mean/10}%;background:${mean>=800?'#2563eb':mean>=600?'#d97706':'#dc2626'}"></div>
+      </div>
+      <div class="text-xs text-gray-400 mb-1">Spread: ${div?.spread ?? 0} pts</div>
+      ${scannerScores}
+    </div>`;
+  }).join('');
+
+  const subCards = subs.map(s => `
+    <div class="border border-gray-200 rounded-lg p-3">
+      <div class="flex items-center justify-between mb-1">
+        <span class="font-semibold text-sm">${s.scanner?.org_name || s.scanner_id}</span>
+        <span class="pill ${gradeClass(s.grade)}">${s.grade} ${s.score_1000}</span>
+      </div>
+      <div class="text-xs text-gray-500">Submitted ${s.submitted_at?.substring(0,10) || '—'}</div>
+      ${s.coi_disclosed ? `<div class="text-xs text-amber-700 mt-1">⚠ COI Disclosed: ${s.coi_note || 'See evidence'}</div>` : ''}
+    </div>
+  `).join('');
+
+  const mvLabel = c.methodology_version_id?.replace('mv-','').replace(/-/g,'.');
+  document.getElementById('detail-content').innerHTML = `
+    <div class="flex items-start justify-between mb-4">
+      <div>
+        <h2 class="text-xl font-bold">${svc.name}</h2>
+        <div class="text-sm text-gray-500">${svc.vendor} · v${svc.version} · ${TYPE_ICONS[svc.type] || ''} ${TYPE_LABELS[svc.type] || svc.type}</div>
+        <p class="text-sm text-gray-600 mt-1">${svc.description || ''}</p>
+      </div>
+      <button onclick="closeDetail()" aria-label="Close service detail" class="text-gray-400 hover:text-gray-600 text-2xl leading-none ml-4" id="modal-close-btn">×</button>
+    </div>
+    <div class="flex items-center gap-4 mb-6 p-4 bg-gray-50 rounded-xl">
+      <div class="text-center">
+        <span class="pill ${gradeClass(c.consensus_grade)} text-2xl px-4 py-2">${c.consensus_grade}</span>
+      </div>
+      <div>
+        <div class="text-3xl font-bold">${c.consensus_score_1000} <span class="text-lg font-normal text-gray-400">/ 1000</span></div>
+        <div class="text-sm text-gray-500">Consensus score · ${confidenceBadge(c.confidence_index)}</div>
+        ${c.high_divergence ? `<div class="pill divergence-flag mt-1">⚡ High scanner divergence — review individual scores</div>` : ''}
+      </div>
+    </div>
+    <div class="mb-6">
+      <h3 class="font-semibold mb-3">Pillar Breakdown (Consensus)</h3>
+      ${pillarRows}
+    </div>
+    <div>
+      <h3 class="font-semibold mb-3">Individual Scanner Submissions</h3>
+      ${subs.length === 0
+        ? `<p class="text-sm text-gray-400">No published submissions yet.</p>`
+        : `<div class="grid grid-cols-1 sm:grid-cols-${Math.min(subs.length, 3)} gap-3">${subCards}</div>`}
+    </div>
+    ${svc.is_synthetic ? `
+    <div class="mt-4 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded p-2">
+      ⚠ Synthetic data · is_synthetic: true · Methodology v${mvLabel}
+    </div>` : `
+    <div class="mt-4 text-xs text-gray-400">Methodology v${mvLabel}</div>`}
+  `;
+
+  // Move focus to close button for keyboard/screen-reader users
+  requestAnimationFrame(() => {
+    const closeBtn = document.getElementById('modal-close-btn');
+    if (closeBtn) closeBtn.focus();
+  });
+}
+
+let _lastFocusedBeforeModal = null;
+
+function closeDetail() {
+  const modal = document.getElementById('detail-modal');
+  modal.classList.add('hidden');
+  modal.setAttribute('aria-hidden', 'true');
+  if (_lastFocusedBeforeModal) {
+    _lastFocusedBeforeModal.focus();
+    _lastFocusedBeforeModal = null;
+  }
+}
+
+function renderScanners() {
+  const container = document.getElementById('scanner-cards');
+
+  container.innerHTML = scannerData.map(s => `
+    <div class="border border-gray-200 rounded-xl p-5 hover:shadow-md transition-shadow">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 bg-csa-blue rounded-lg flex items-center justify-center text-white font-bold text-lg">
+          ${s.org_name[0]}
+        </div>
+        <div>
+          <div class="font-semibold">${s.org_name}</div>
+          <div class="text-xs text-green-600 font-medium">✓ ${s.conformance_status === 'conformant' ? 'Conformant' : s.conformance_status}</div>
+        </div>
+      </div>
+      <p class="text-sm text-gray-600 mb-3">${s.description || s.display_name}</p>
+      <div class="flex flex-wrap gap-1 mb-3">
+        ${(s.covered_service_types || []).map(t => `<span class="pill bg-blue-50 text-blue-700">${TYPE_ICONS[t] || ''} ${TYPE_LABELS[t] || t}</span>`).join('')}
+      </div>
+      <a href="${s.homepage_url || '#'}" target="_blank" rel="noopener noreferrer"
+         class="text-csa-blue text-sm font-semibold hover:underline">
+        Request a scan →
+      </a>
+    </div>
+  `).join('');
+}
+
+function showGetRated(type) {
+  const eligible = scannerData.filter(s => (s.covered_service_types || []).includes(type));
+  const el = document.getElementById('get-rated-result');
+  el.classList.remove('hidden');
+  el.innerHTML = `
+    <div class="bg-white/10 rounded-xl p-4 text-left">
+      <div class="font-semibold mb-3">${TYPE_ICONS[type]} ${TYPE_LABELS[type]} — Eligible Scanners</div>
+      <div class="space-y-2">
+        ${eligible.map(s => `
+          <div class="flex items-center justify-between bg-white/10 rounded-lg p-3">
+            <div>
+              <div class="font-medium">${s.display_name}</div>
+              <div class="text-blue-200 text-xs">${s.homepage_url}</div>
+            </div>
+            <a href="${s.homepage_url}" target="_blank" rel="noopener noreferrer"
+               class="bg-white text-csa-blue text-sm font-semibold px-4 py-1.5 rounded-lg hover:bg-blue-50 transition-colors">
+              Contact →
+            </a>
+          </div>
+        `).join('')}
+      </div>
+      <p class="text-blue-200 text-xs mt-3">CSA does not collect scan requests. Contact the partner directly. Attribution and COI disclosure apply.</p>
+    </div>`;
+}
+
+// Event wiring
+document.querySelectorAll('.type-filter').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.type-filter').forEach(b => {
+      b.classList.remove('bg-csa-blue', 'text-white');
+      b.classList.add('hover:bg-gray-50');
+      b.setAttribute('aria-pressed', 'false');
+    });
+    btn.classList.add('bg-csa-blue', 'text-white');
+    btn.classList.remove('hover:bg-gray-50');
+    btn.setAttribute('aria-pressed', 'true');
+    currentFilter = btn.dataset.type;
+    renderLeaderboard();
+  });
+});
+
+document.getElementById('sort-select').addEventListener('change', renderLeaderboard);
+
+document.getElementById('detail-modal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeDetail();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeDetail();
+});
+
+// Bootstrap
+fetchAll().then(({ rows, scanners }) => {
+  leaderboardData = rows;
+  scannerData = scanners;
+  document.getElementById('stat-rated').textContent = rows.length;
+  renderLeaderboard();
+  renderScanners();
+}).catch(err => {
+  console.error('Failed to load data from API:', err);
+  document.getElementById('leaderboard-body').innerHTML = `
+    <tr><td colspan="8" class="px-4 py-8 text-center text-red-500">
+      Could not reach the API at <code>${API}</code>. Is the risk-rubric service running?
+    </td></tr>`;
+});
+</script>
+</body>
+</html>

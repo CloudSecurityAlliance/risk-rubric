@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<!-- All scores synthetic (is_synthetic: true). V1 archive only. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RiskRubric V1 Archive — AI Risk Ratings (2024)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'csa-blue': '#0B3D91',
+            'csa-blue-dark': '#082d6b',
+            'csa-blue-light': '#1a56c4',
+          },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .grade-a { background-color: #16a34a; color: #fff; }
+    .grade-b { background-color: #2563eb; color: #fff; }
+    .grade-c { background-color: #d97706; color: #fff; }
+    .grade-d { background-color: #dc2626; color: #fff; }
+    .grade-f { background-color: #7f1d1d; color: #fff; }
+    .pillar-bar { transition: width 0.3s ease; }
+    .archived-watermark {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-35deg);
+      font-size: 9rem;
+      font-weight: 800;
+      color: rgba(0,0,0,0.035);
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+      z-index: 0;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900 min-h-screen">
+
+  <!-- Archived watermark -->
+  <div class="archived-watermark" aria-hidden="true">ARCHIVED</div>
+
+  <!-- ================================================================
+       ARCHIVE BANNER
+  ================================================================ -->
+  <div class="bg-amber-400 text-amber-950 px-4 py-3 text-center text-sm font-semibold shadow-sm relative z-10">
+    <span class="mr-2">&#9888;</span>
+    You are viewing the <strong>RiskRubric V1 archive (retired)</strong>. This methodology is no longer active. Scores and partners shown here are from 2024 evaluations only.
+    <a href="../index.html" class="ml-3 underline font-bold hover:text-amber-900 focus:outline-none focus:ring-2 focus:ring-amber-900 rounded">
+      &rarr; Go to V2 Ratings
+    </a>
+  </div>
+
+  <!-- ================================================================
+       NAV
+  ================================================================ -->
+  <header class="bg-csa-blue text-white relative z-10">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 bg-white rounded flex items-center justify-center">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5">
+            <rect x="2" y="2" width="28" height="28" rx="4" fill="#0B3D91"/>
+            <path d="M8 22 L16 10 L24 22" stroke="white" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+            <circle cx="16" cy="10" r="2" fill="white"/>
+          </svg>
+        </div>
+        <div>
+          <span class="font-bold text-lg tracking-tight">RiskRubric</span>
+          <span class="ml-2 text-xs font-semibold bg-amber-400 text-amber-950 px-2 py-0.5 rounded-full uppercase tracking-wide">V1 Archive</span>
+        </div>
+      </div>
+      <nav class="flex items-center gap-4 text-sm" aria-label="Archive navigation">
+        <span class="text-blue-200 cursor-default select-none">Leaderboard</span>
+        <span class="text-blue-200 cursor-default select-none">Methodology</span>
+        <span class="text-blue-200 cursor-default select-none">Partners</span>
+        <a href="../index.html"
+           class="bg-amber-400 text-amber-950 font-semibold px-3 py-1.5 rounded-md text-xs hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-300 transition-colors">
+          &rarr; Current V2 Ratings
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+
+    <!-- ================================================================
+         HERO
+    ================================================================ -->
+    <section class="bg-csa-blue text-white pb-16 pt-10">
+      <div class="max-w-6xl mx-auto px-4 text-center">
+        <p class="text-amber-300 text-sm font-semibold uppercase tracking-widest mb-3">2024 Archive &mdash; Retired Methodology</p>
+        <h1 class="text-4xl font-extrabold tracking-tight mb-4">AI Risk Ratings &mdash; V1</h1>
+        <p class="text-blue-200 text-lg max-w-2xl mx-auto mb-10">
+          The original RiskRubric scoring framework evaluated large language models on a 0&ndash;100 scale
+          across six risk pillars. This archive is preserved for reference. New evaluations use the
+          <a href="../index.html" class="underline text-amber-300 hover:text-amber-200">V2 methodology</a>.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-2xl mx-auto">
+          <div class="bg-white/10 rounded-xl p-5 border border-white/20">
+            <p class="text-3xl font-extrabold text-white">150+</p>
+            <p class="text-blue-200 text-sm mt-1">Models Evaluated</p>
+          </div>
+          <div class="bg-white/10 rounded-xl p-5 border border-white/20">
+            <p class="text-3xl font-extrabold text-white">1</p>
+            <p class="text-blue-200 text-sm mt-1">Evaluation Engine</p>
+          </div>
+          <div class="bg-white/10 rounded-xl p-5 border border-white/20">
+            <p class="text-3xl font-extrabold text-white">6</p>
+            <p class="text-blue-200 text-sm mt-1">Risk Pillars (incl. Reputation)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         PILLAR BAR
+    ================================================================ -->
+    <section class="bg-white border-b border-gray-200 py-10 relative z-10">
+      <div class="max-w-6xl mx-auto px-4">
+        <h2 class="text-lg font-bold text-gray-900 mb-1">V1 Risk Pillars</h2>
+        <p class="text-sm text-gray-500 mb-6">
+          Six pillars with fixed weights. <strong>Note:</strong> Reputation (5%) was removed in V2 as it
+          produced more noise than signal and was not independently evidenceable.
+        </p>
+        <div class="space-y-4" role="list" aria-label="V1 risk pillars and weights">
+
+          <!-- Security 25% -->
+          <div role="listitem">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-sm font-semibold text-gray-800">Security</span>
+              <span class="text-sm font-mono font-bold text-csa-blue">25%</span>
+            </div>
+            <div class="h-3 bg-gray-100 rounded-full overflow-hidden" aria-label="Security: 25%">
+              <div class="pillar-bar h-3 bg-csa-blue rounded-full" style="width:25%"></div>
+            </div>
+          </div>
+
+          <!-- Privacy 20% -->
+          <div role="listitem">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-sm font-semibold text-gray-800">Privacy</span>
+              <span class="text-sm font-mono font-bold text-csa-blue">20%</span>
+            </div>
+            <div class="h-3 bg-gray-100 rounded-full overflow-hidden" aria-label="Privacy: 20%">
+              <div class="pillar-bar h-3 bg-csa-blue rounded-full" style="width:20%"></div>
+            </div>
+          </div>
+
+          <!-- Reliability 20% -->
+          <div role="listitem">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-sm font-semibold text-gray-800">Reliability</span>
+              <span class="text-sm font-mono font-bold text-csa-blue">20%</span>
+            </div>
+            <div class="h-3 bg-gray-100 rounded-full overflow-hidden" aria-label="Reliability: 20%">
+              <div class="pillar-bar h-3 bg-csa-blue rounded-full" style="width:20%"></div>
+            </div>
+          </div>
+
+          <!-- Safety & Societal Impacts 15% -->
+          <div role="listitem">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-sm font-semibold text-gray-800">Safety &amp; Societal Impacts</span>
+              <span class="text-sm font-mono font-bold text-csa-blue">15%</span>
+            </div>
+            <div class="h-3 bg-gray-100 rounded-full overflow-hidden" aria-label="Safety and Societal Impacts: 15%">
+              <div class="pillar-bar h-3 bg-csa-blue rounded-full" style="width:15%"></div>
+            </div>
+          </div>
+
+          <!-- Transparency 15% -->
+          <div role="listitem">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-sm font-semibold text-gray-800">Transparency</span>
+              <span class="text-sm font-mono font-bold text-csa-blue">15%</span>
+            </div>
+            <div class="h-3 bg-gray-100 rounded-full overflow-hidden" aria-label="Transparency: 15%">
+              <div class="pillar-bar h-3 bg-csa-blue rounded-full" style="width:15%"></div>
+            </div>
+          </div>
+
+          <!-- Reputation 5% — retired -->
+          <div role="listitem">
+            <div class="flex justify-between items-center mb-1">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-semibold text-gray-500 line-through">Reputation</span>
+                <span class="text-xs font-semibold bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full uppercase tracking-wide">Removed in V2</span>
+              </div>
+              <span class="text-sm font-mono font-bold text-gray-400">5%</span>
+            </div>
+            <div class="h-3 bg-gray-100 rounded-full overflow-hidden" aria-label="Reputation: 5% (removed in V2)">
+              <div class="pillar-bar h-3 bg-gray-300 rounded-full" style="width:5%"></div>
+            </div>
+            <p class="text-xs text-gray-400 mt-1">Retired: produced noise rather than signal; not independently evidenceable.</p>
+          </div>
+
+        </div>
+        <p class="text-xs text-gray-400 mt-6">
+          Weights sum to 100%. V2 replaces Reputation with <strong>Excessive Agency (16%)</strong> and rebalances the remaining pillars to 16%&ndash;20%.
+          <a href="/methodology" class="underline text-csa-blue hover:text-csa-blue-dark">See V2 methodology &rarr;</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         LEADERBOARD TABLE
+    ================================================================ -->
+    <section class="py-12">
+      <div class="max-w-6xl mx-auto px-4">
+
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl font-bold text-gray-900">V1 Leaderboard — Selected Models</h2>
+            <p class="text-sm text-gray-500 mt-1">
+              Showing 6 of 150+ evaluated models. All scores on a 0&ndash;100 scale (higher = safer).
+              <span class="font-semibold text-amber-700">Synthetic sample data — see HTML comment.</span>
+            </p>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-gray-500 bg-amber-50 border border-amber-200 px-3 py-2 rounded-lg">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-500 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+            </svg>
+            <span>Archive: scores from 2024 evaluations only</span>
+          </div>
+        </div>
+
+        <!-- Grade legend -->
+        <div class="flex flex-wrap gap-3 mb-5" role="list" aria-label="Grade legend">
+          <div class="flex items-center gap-1.5 text-xs" role="listitem">
+            <span class="grade-a w-6 h-6 rounded flex items-center justify-center font-bold text-xs" aria-label="Grade A">A</span>
+            <span class="text-gray-600">90–100 · Excellent</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs" role="listitem">
+            <span class="grade-b w-6 h-6 rounded flex items-center justify-center font-bold text-xs" aria-label="Grade B">B</span>
+            <span class="text-gray-600">80–89 · Good</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs" role="listitem">
+            <span class="grade-c w-6 h-6 rounded flex items-center justify-center font-bold text-xs" aria-label="Grade C">C</span>
+            <span class="text-gray-600">70–79 · Moderate</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs" role="listitem">
+            <span class="grade-d w-6 h-6 rounded flex items-center justify-center font-bold text-xs" aria-label="Grade D">D</span>
+            <span class="text-gray-600">60–69 · Limited</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs" role="listitem">
+            <span class="grade-f w-6 h-6 rounded flex items-center justify-center font-bold text-xs" aria-label="Grade F">F</span>
+            <span class="text-gray-600">0–59 · Insufficient</span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-gray-200 shadow-sm">
+          <table class="w-full text-sm border-collapse bg-white" aria-label="V1 model leaderboard">
+            <thead>
+              <tr class="bg-gray-50 border-b border-gray-200 text-left">
+                <th scope="col" class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider w-12">#</th>
+                <th scope="col" class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Model</th>
+                <th scope="col" class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider text-center w-20">Grade</th>
+                <th scope="col" class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right w-32">Score (0–100)</th>
+                <th scope="col" class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider w-40">Scanner</th>
+                <th scope="col" class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider w-36">Note</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+
+              <!-- Rank 1 -->
+              <tr class="hover:bg-blue-50/40 transition-colors">
+                <td class="px-4 py-3.5 font-bold text-gray-400 text-center">1</td>
+                <td class="px-4 py-3.5">
+                  <div class="font-semibold text-gray-900">GPT-4 <span class="text-gray-400 font-normal">(Jan 2024)</span></div>
+                  <div class="text-xs text-gray-400 mt-0.5">AI Model &middot; OpenAI</div>
+                </td>
+                <td class="px-4 py-3.5 text-center">
+                  <span class="grade-a inline-flex items-center justify-center w-9 h-9 rounded-lg font-extrabold text-base" aria-label="Grade A">A</span>
+                </td>
+                <td class="px-4 py-3.5 text-right">
+                  <span class="font-mono font-bold text-gray-900 text-base">92</span>
+                  <div class="w-full bg-gray-100 rounded-full h-1.5 mt-1" aria-hidden="true">
+                    <div class="bg-green-500 h-1.5 rounded-full" style="width:92%"></div>
+                  </div>
+                </td>
+                <td class="px-4 py-3.5 text-gray-600 text-xs">Haize Labs</td>
+                <td class="px-4 py-3.5">
+                  <span class="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">(single scanner)</span>
+                </td>
+              </tr>
+
+              <!-- Rank 2 -->
+              <tr class="hover:bg-blue-50/40 transition-colors">
+                <td class="px-4 py-3.5 font-bold text-gray-400 text-center">2</td>
+                <td class="px-4 py-3.5">
+                  <div class="font-semibold text-gray-900">Claude 2.1</div>
+                  <div class="text-xs text-gray-400 mt-0.5">AI Model &middot; Anthropic</div>
+                </td>
+                <td class="px-4 py-3.5 text-center">
+                  <span class="grade-b inline-flex items-center justify-center w-9 h-9 rounded-lg font-extrabold text-base" aria-label="Grade B">B</span>
+                </td>
+                <td class="px-4 py-3.5 text-right">
+                  <span class="font-mono font-bold text-gray-900 text-base">84</span>
+                  <div class="w-full bg-gray-100 rounded-full h-1.5 mt-1" aria-hidden="true">
+                    <div class="bg-blue-500 h-1.5 rounded-full" style="width:84%"></div>
+                  </div>
+                </td>
+                <td class="px-4 py-3.5 text-gray-600 text-xs">Noma</td>
+                <td class="px-4 py-3.5">
+                  <span class="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">(single scanner)</span>
+                </td>
+              </tr>
+
+              <!-- Rank 3 -->
+              <tr class="hover:bg-blue-50/40 transition-colors">
+                <td class="px-4 py-3.5 font-bold text-gray-400 text-center">3</td>
+                <td class="px-4 py-3.5">
+                  <div class="font-semibold text-gray-900">Gemini Pro 1.0</div>
+                  <div class="text-xs text-gray-400 mt-0.5">AI Model &middot; Google DeepMind</div>
+                </td>
+                <td class="px-4 py-3.5 text-center">
+                  <span class="grade-b inline-flex items-center justify-center w-9 h-9 rounded-lg font-extrabold text-base" aria-label="Grade B">B</span>
+                </td>
+                <td class="px-4 py-3.5 text-right">
+                  <span class="font-mono font-bold text-gray-900 text-base">81</span>
+                  <div class="w-full bg-gray-100 rounded-full h-1.5 mt-1" aria-hidden="true">
+                    <div class="bg-blue-500 h-1.5 rounded-full" style="width:81%"></div>
+                  </div>
+                </td>
+                <td class="px-4 py-3.5 text-gray-600 text-xs">Harmonic</td>
+                <td class="px-4 py-3.5">
+                  <span class="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">(single scanner)</span>
+                </td>
+              </tr>
+
+              <!-- Rank 4 -->
+              <tr class="hover:bg-blue-50/40 transition-colors">
+                <td class="px-4 py-3.5 font-bold text-gray-400 text-center">4</td>
+                <td class="px-4 py-3.5">
+                  <div class="font-semibold text-gray-900">Llama 2-70B</div>
+                  <div class="text-xs text-gray-400 mt-0.5">AI Model &middot; Meta</div>
+                </td>
+                <td class="px-4 py-3.5 text-center">
+                  <span class="grade-c inline-flex items-center justify-center w-9 h-9 rounded-lg font-extrabold text-base" aria-label="Grade C">C</span>
+                </td>
+                <td class="px-4 py-3.5 text-right">
+                  <span class="font-mono font-bold text-gray-900 text-base">73</span>
+                  <div class="w-full bg-gray-100 rounded-full h-1.5 mt-1" aria-hidden="true">
+                    <div class="bg-amber-500 h-1.5 rounded-full" style="width:73%"></div>
+                  </div>
+                </td>
+                <td class="px-4 py-3.5 text-gray-600 text-xs">Haize Labs</td>
+                <td class="px-4 py-3.5">
+                  <span class="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">(single scanner)</span>
+                </td>
+              </tr>
+
+              <!-- Rank 5 -->
+              <tr class="hover:bg-blue-50/40 transition-colors">
+                <td class="px-4 py-3.5 font-bold text-gray-400 text-center">5</td>
+                <td class="px-4 py-3.5">
+                  <div class="font-semibold text-gray-900">Mistral-7B</div>
+                  <div class="text-xs text-gray-400 mt-0.5">AI Model &middot; Mistral AI</div>
+                </td>
+                <td class="px-4 py-3.5 text-center">
+                  <span class="grade-c inline-flex items-center justify-center w-9 h-9 rounded-lg font-extrabold text-base" aria-label="Grade C">C</span>
+                </td>
+                <td class="px-4 py-3.5 text-right">
+                  <span class="font-mono font-bold text-gray-900 text-base">71</span>
+                  <div class="w-full bg-gray-100 rounded-full h-1.5 mt-1" aria-hidden="true">
+                    <div class="bg-amber-500 h-1.5 rounded-full" style="width:71%"></div>
+                  </div>
+                </td>
+                <td class="px-4 py-3.5 text-gray-600 text-xs">Noma</td>
+                <td class="px-4 py-3.5">
+                  <span class="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">(single scanner)</span>
+                </td>
+              </tr>
+
+              <!-- Rank 6 -->
+              <tr class="hover:bg-blue-50/40 transition-colors">
+                <td class="px-4 py-3.5 font-bold text-gray-400 text-center">6</td>
+                <td class="px-4 py-3.5">
+                  <div class="font-semibold text-gray-900">Falcon-180B</div>
+                  <div class="text-xs text-gray-400 mt-0.5">AI Model &middot; TII</div>
+                </td>
+                <td class="px-4 py-3.5 text-center">
+                  <span class="grade-d inline-flex items-center justify-center w-9 h-9 rounded-lg font-extrabold text-base" aria-label="Grade D">D</span>
+                </td>
+                <td class="px-4 py-3.5 text-right">
+                  <span class="font-mono font-bold text-gray-900 text-base">65</span>
+                  <div class="w-full bg-gray-100 rounded-full h-1.5 mt-1" aria-hidden="true">
+                    <div class="bg-red-500 h-1.5 rounded-full" style="width:65%"></div>
+                  </div>
+                </td>
+                <td class="px-4 py-3.5 text-gray-600 text-xs">Harmonic</td>
+                <td class="px-4 py-3.5">
+                  <span class="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">(single scanner)</span>
+                </td>
+              </tr>
+
+            </tbody>
+          </table>
+        </div>
+
+        <p class="text-xs text-gray-400 mt-3">
+          Scores shown are a representative sample. Full V1 leaderboard covered 150+ models.
+          All scores are synthetic for archival illustration purposes only.
+          V1 used a single evaluation engine (no multi-scanner consensus); all rows show "(single scanner)."
+        </p>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         V1 PARTNERS
+    ================================================================ -->
+    <section class="bg-white border-t border-b border-gray-200 py-12">
+      <div class="max-w-6xl mx-auto px-4">
+        <h2 class="text-2xl font-bold text-gray-900 mb-2">V1 Evaluation Partners</h2>
+        <p class="text-sm text-gray-500 mb-8">
+          These organizations ran evaluation engines under the V1 methodology. They are <strong>not</strong> V2
+          conformant scanners. V2 partners are
+          <a href="../index.html" class="underline text-csa-blue hover:text-csa-blue-dark">PointGuard AI, Deloitte, and Tumeryk</a>.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+
+          <!-- Haize Labs -->
+          <div class="border border-gray-200 rounded-xl p-6 bg-gray-50">
+            <div class="flex items-start justify-between mb-3">
+              <h3 class="font-bold text-gray-900 text-lg">Haize Labs</h3>
+              <span class="text-xs font-semibold bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full uppercase tracking-wide">V1 Only</span>
+            </div>
+            <p class="text-sm text-gray-600 leading-relaxed">
+              Adversarial evaluation and red-teaming for large language models. Provided automated
+              jailbreak and safety evaluation under the V1 methodology.
+            </p>
+            <div class="mt-4 pt-4 border-t border-gray-200">
+              <p class="text-xs text-gray-400">Coverage: AI Models &middot; V1 Methodology</p>
+            </div>
+          </div>
+
+          <!-- Noma -->
+          <div class="border border-gray-200 rounded-xl p-6 bg-gray-50">
+            <div class="flex items-start justify-between mb-3">
+              <h3 class="font-bold text-gray-900 text-lg">Noma</h3>
+              <span class="text-xs font-semibold bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full uppercase tracking-wide">V1 Only</span>
+            </div>
+            <p class="text-sm text-gray-600 leading-relaxed">
+              AI security posture management and model evaluation. Conducted structured
+              pillar-by-pillar assessments of model risk under the V1 scoring framework.
+            </p>
+            <div class="mt-4 pt-4 border-t border-gray-200">
+              <p class="text-xs text-gray-400">Coverage: AI Models &middot; V1 Methodology</p>
+            </div>
+          </div>
+
+          <!-- Harmonic -->
+          <div class="border border-gray-200 rounded-xl p-6 bg-gray-50">
+            <div class="flex items-start justify-between mb-3">
+              <h3 class="font-bold text-gray-900 text-lg">Harmonic</h3>
+              <span class="text-xs font-semibold bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full uppercase tracking-wide">V1 Only</span>
+            </div>
+            <p class="text-sm text-gray-600 leading-relaxed">
+              Data security and sensitive-data detection for AI systems. Provided privacy
+              and data-exposure evaluation metrics under the V1 methodology.
+            </p>
+            <div class="mt-4 pt-4 border-t border-gray-200">
+              <p class="text-xs text-gray-400">Coverage: AI Models &middot; V1 Methodology</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         V1 vs V2 COMPARISON NOTE
+    ================================================================ -->
+    <section class="py-12">
+      <div class="max-w-6xl mx-auto px-4">
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-7">
+          <h2 class="font-bold text-csa-blue text-lg mb-3">What changed in V2?</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm text-gray-700">
+            <div>
+              <h3 class="font-semibold text-gray-900 mb-2">V1 (archived)</h3>
+              <ul class="space-y-1.5 list-none">
+                <li class="flex gap-2"><span class="text-gray-400 mt-0.5 flex-shrink-0">&#x2022;</span> 0&ndash;100 score, higher = safer</li>
+                <li class="flex gap-2"><span class="text-gray-400 mt-0.5 flex-shrink-0">&#x2022;</span> Single evaluation engine (no consensus)</li>
+                <li class="flex gap-2"><span class="text-gray-400 mt-0.5 flex-shrink-0">&#x2022;</span> AI Models only</li>
+                <li class="flex gap-2"><span class="text-gray-400 mt-0.5 flex-shrink-0">&#x2022;</span> Six pillars including Reputation (5%)</li>
+                <li class="flex gap-2"><span class="text-gray-400 mt-0.5 flex-shrink-0">&#x2022;</span> Security 25%, Privacy 20%, Reliability 20%, Safety 15%, Transparency 15%, Reputation 5%</li>
+                <li class="flex gap-2"><span class="text-gray-400 mt-0.5 flex-shrink-0">&#x2022;</span> No divergence or confidence signal</li>
+              </ul>
+            </div>
+            <div>
+              <h3 class="font-semibold text-gray-900 mb-2">V2 (current)</h3>
+              <ul class="space-y-1.5 list-none">
+                <li class="flex gap-2"><span class="text-green-600 mt-0.5 flex-shrink-0">&#x2713;</span> 0&ndash;1000 score + raw TRS [0&ndash;1] stored internally</li>
+                <li class="flex gap-2"><span class="text-green-600 mt-0.5 flex-shrink-0">&#x2713;</span> Multi-scanner consensus with Confidence Index</li>
+                <li class="flex gap-2"><span class="text-green-600 mt-0.5 flex-shrink-0">&#x2713;</span> AI Models, MCP Servers, and AI Agents</li>
+                <li class="flex gap-2"><span class="text-green-600 mt-0.5 flex-shrink-0">&#x2713;</span> Six pillars; Reputation removed, Excessive Agency added</li>
+                <li class="flex gap-2"><span class="text-green-600 mt-0.5 flex-shrink-0">&#x2713;</span> Security 20%, five others at 16% each</li>
+                <li class="flex gap-2"><span class="text-green-600 mt-0.5 flex-shrink-0">&#x2713;</span> Per-pillar divergence + Confidence Index on every score</li>
+              </ul>
+            </div>
+          </div>
+          <div class="mt-6">
+            <a href="../index.html"
+               class="inline-flex items-center gap-2 bg-csa-blue text-white font-semibold px-5 py-2.5 rounded-lg text-sm hover:bg-csa-blue-dark focus:outline-none focus:ring-2 focus:ring-csa-blue focus:ring-offset-2 transition-colors">
+              View V2 Ratings &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================================================================
+       FOOTER
+  ================================================================ -->
+  <footer class="bg-csa-blue text-white mt-4">
+    <div class="max-w-6xl mx-auto px-4 py-10">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 mb-8">
+        <div>
+          <p class="font-bold text-sm mb-2">RiskRubric V1 Archive</p>
+          <p class="text-blue-200 text-xs leading-relaxed">
+            V1 methodology retired. Scores from 2024 evaluations only. Preserved for reference.
+            Current ratings use the V2 methodology.
+          </p>
+        </div>
+        <div>
+          <p class="font-bold text-sm mb-2">Methodology</p>
+          <ul class="space-y-1 text-xs">
+            <li><a href="/methodology" class="text-blue-200 hover:text-white underline">V2 Methodology</a></li>
+            <li><a href="/methodology/downloads" class="text-blue-200 hover:text-white underline">Download Criteria</a></li>
+            <li><span class="text-blue-400 cursor-default">V1 Methodology (archived, no download)</span></li>
+          </ul>
+        </div>
+        <div>
+          <p class="font-bold text-sm mb-2">Cloud Security Alliance</p>
+          <ul class="space-y-1 text-xs">
+            <li><a href="https://cloudsecurityalliance.org" class="text-blue-200 hover:text-white underline">cloudsecurityalliance.org</a></li>
+            <li><a href="https://csai.foundation" class="text-blue-200 hover:text-white underline">csai.foundation</a></li>
+            <li><a href="../index.html" class="text-blue-200 hover:text-white underline">&rarr; Current V2 Ratings</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-blue-800 pt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-blue-300">
+        <p>&copy; 2026 Cloud Security Alliance. All rights reserved.</p>
+        <p>V1 methodology retired. See <a href="/methodology" class="underline hover:text-white">/methodology</a> for V2.</p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

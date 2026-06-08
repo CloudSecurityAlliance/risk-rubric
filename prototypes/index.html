@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RiskRubric V2 — Prototype Switcher</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-gray-950 text-white min-h-screen flex flex-col items-center justify-center p-6">
+
+  <div class="max-w-4xl w-full">
+    <div class="text-center mb-12">
+      <div class="text-blue-400 text-sm font-bold uppercase tracking-widest mb-3">Cloud Security Alliance</div>
+      <h1 class="text-4xl font-black mb-3">RiskRubric V2</h1>
+      <p class="text-gray-400 text-lg max-w-xl mx-auto">
+        Three prototype directions for Jim Reavis to review. All data is synthetic.
+        Pick a direction or hybridize — see <code class="text-blue-300">COMPARISON.md</code> for the recommendation.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+
+      <!-- Prototype A -->
+      <a href="a-consensus-registry/index.html" class="group block bg-gray-900 border-2 border-blue-600 rounded-2xl p-6 hover:border-blue-400 hover:bg-gray-800 transition-all">
+        <div class="text-3xl mb-3">📊</div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="bg-blue-600 text-white text-xs font-bold px-2 py-0.5 rounded">A</span>
+          <h2 class="text-lg font-bold">Consensus Registry</h2>
+        </div>
+        <p class="text-gray-400 text-sm mb-4">
+          Leaderboard-first. Reads like Morningstar-for-AI. Grades, scores, confidence badges, divergence chips.
+          The safe, credible default.
+        </p>
+        <div class="space-y-1 text-xs text-gray-500 mb-4">
+          <div class="flex items-center gap-2"><span class="text-green-400">✓</span> Instantly legible to procurement/CISOs</div>
+          <div class="flex items-center gap-2"><span class="text-green-400">✓</span> V1 continuity (same grade bands)</div>
+          <div class="flex items-center gap-2"><span class="text-green-400">✓</span> Maps to STAR Registry</div>
+          <div class="flex items-center gap-2"><span class="text-yellow-400">△</span> Less differentiation from single-vendor scoreboards</div>
+        </div>
+        <div class="text-blue-400 text-sm font-semibold group-hover:underline">Open Prototype A →</div>
+      </a>
+
+      <!-- Prototype B -->
+      <a href="b-methodology-explainer/index.html" class="group block bg-gray-900 border-2 border-gray-700 rounded-2xl p-6 hover:border-gray-500 hover:bg-gray-800 transition-all">
+        <div class="text-3xl mb-3">📖</div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="bg-gray-600 text-white text-xs font-bold px-2 py-0.5 rounded">B</span>
+          <h2 class="text-lg font-bold">Methodology Explainer</h2>
+        </div>
+        <p class="text-gray-400 text-sm mb-4">
+          Education-first scrollytelling. Explains the six pillars, the TRS formula, multi-scanner triangulation,
+          with interactive "try the math" sliders.
+        </p>
+        <div class="space-y-1 text-xs text-gray-500 mb-4">
+          <div class="flex items-center gap-2"><span class="text-green-400">✓</span> Wins analyst/regulator trust</div>
+          <div class="flex items-center gap-2"><span class="text-green-400">✓</span> Strong for NFP stewardship narrative</div>
+          <div class="flex items-center gap-2"><span class="text-green-400">✓</span> Great for partner recruitment</div>
+          <div class="flex items-center gap-2"><span class="text-yellow-400">△</span> Leaderboard is secondary, not primary</div>
+        </div>
+        <div class="text-gray-400 text-sm font-semibold group-hover:underline group-hover:text-white">Open Prototype B →</div>
+      </a>
+
+      <!-- Prototype C -->
+      <a href="c-compare-diverge/index.html" class="group block bg-gray-900 border-2 border-gray-700 rounded-2xl p-6 hover:border-gray-500 hover:bg-gray-800 transition-all">
+        <div class="text-3xl mb-3">⚡</div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="bg-gray-600 text-white text-xs font-bold px-2 py-0.5 rounded">C</span>
+          <h2 class="text-lg font-bold">Compare &amp; Diverge</h2>
+        </div>
+        <p class="text-gray-400 text-sm mb-4">
+          Analyst workbench. Pick 2–4 services, see side-by-side pillar matrix, per-scanner scores,
+          and a divergence heatmap. Consensus vs. single-scanner toggle.
+        </p>
+        <div class="space-y-1 text-xs text-gray-500 mb-4">
+          <div class="flex items-center gap-2"><span class="text-green-400">✓</span> Showcases the multi-scanner value prop</div>
+          <div class="flex items-center gap-2"><span class="text-green-400">✓</span> Great for press demos</div>
+          <div class="flex items-center gap-2"><span class="text-green-400">✓</span> Power-user differentiation</div>
+          <div class="flex items-center gap-2"><span class="text-yellow-400">△</span> Complex for first-time visitors</div>
+        </div>
+        <div class="text-gray-400 text-sm font-semibold group-hover:underline group-hover:text-white">Open Prototype C →</div>
+      </a>
+    </div>
+
+    <!-- Recommendation box -->
+    <div class="bg-blue-950 border border-blue-700 rounded-2xl p-6 mb-8">
+      <div class="flex items-start gap-3">
+        <span class="text-2xl">💡</span>
+        <div>
+          <h3 class="font-bold text-blue-200 mb-2">Recommended End-State</h3>
+          <p class="text-blue-300 text-sm">
+            <strong>A as the spine</strong> (the primary site experience) · <strong>B's explainer as <code>/methodology</code></strong>
+            · <strong>C's compare tray as a <code>/leaderboard</code> power feature</strong>.
+            This gives first-time CISOs an instant reading (A) while analysts get depth (C) and regulators get the methodology transparency (B).
+          </p>
+          <p class="text-blue-400 text-xs mt-2">See <code>COMPARISON.md</code> for full tradeoff analysis and hybridization notes.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center text-gray-600 text-xs">
+      All prototypes use synthetic data (<code>is_synthetic: true</code>) · No real scores · Methodology v2.0.0 (provisional) ·
+      Target launch July 29, 2026
+    </div>
+  </div>
+
+</body>
+</html>

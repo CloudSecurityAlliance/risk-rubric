@@ -1,0 +1,47 @@
+[
+  {
+    "is_synthetic": true,
+    "id": "scanner-pointguard",
+    "slug": "pointguard-ai",
+    "org_name": "PointGuard AI",
+    "display_name": "RiskRubric scanner powered by PointGuard AI",
+    "homepage_url": "https://www.pointguardai.com",
+    "logo_url": "/brand/scanners/pointguard-logo.svg",
+    "covered_service_types": ["model", "mcp_server", "agent"],
+    "conformance_status": "conformant",
+    "methodology_version": "2.0.0",
+    "description": "AI app security & governance platform providing runtime guardrails, red teaming, zero-trust enforcement, and compliance scanning.",
+    "contact": "partners@pointguardai.com",
+    "created_at": "2026-07-01T00:00:00Z"
+  },
+  {
+    "is_synthetic": true,
+    "id": "scanner-deloitte",
+    "slug": "deloitte-italy",
+    "org_name": "Deloitte Italy",
+    "display_name": "RiskRubric scanner powered by Deloitte",
+    "homepage_url": "https://www.deloitte.com/it/en.html",
+    "logo_url": "/brand/scanners/deloitte-logo.svg",
+    "covered_service_types": ["model", "mcp_server"],
+    "conformance_status": "conformant",
+    "methodology_version": "2.0.0",
+    "description": "Global professional services; cyber practice with deep expertise in AI risk assessment and regulatory compliance.",
+    "contact": "riskai@deloitte.it",
+    "created_at": "2026-07-01T00:00:00Z"
+  },
+  {
+    "is_synthetic": true,
+    "id": "scanner-tumeryk",
+    "slug": "tumeryk",
+    "org_name": "Tumeryk",
+    "display_name": "RiskRubric scanner powered by Tumeryk",
+    "homepage_url": "https://tumeryk.com",
+    "logo_url": "/brand/scanners/tumeryk-logo.svg",
+    "covered_service_types": ["model", "agent"],
+    "conformance_status": "conformant",
+    "methodology_version": "2.0.0",
+    "description": "Trust Infrastructure for AI. Provides AI Trust Score™ and policy engine for continuous AI governance.",
+    "contact": "partnerships@tumeryk.com",
+    "created_at": "2026-07-01T00:00:00Z"
+  }
+]

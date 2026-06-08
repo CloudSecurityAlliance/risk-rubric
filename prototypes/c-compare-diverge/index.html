@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RiskRubric V2 — Compare & Diverge</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'csa-blue': '#0B3D91',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .heat-0   { background: #f0fdf4; }
+    .heat-low { background: #fef9c3; }
+    .heat-med { background: #fed7aa; }
+    .heat-high{ background: #fecaca; }
+    .heat-max { background: #ef4444; color: white; }
+    .grade-A { background: #16a34a; color: white; }
+    .grade-B { background: #2563eb; color: white; }
+    .grade-C { background: #d97706; color: white; }
+    .grade-D { background: #dc2626; color: white; }
+    .grade-F { background: #7f1d1d; color: white; }
+    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+    .compare-col { min-width: 200px; }
+    .sticky-header { position: sticky; top: 0; z-index: 20; background: white; }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+
+<div class="bg-amber-50 border-b border-amber-200 px-4 py-2 text-center text-sm font-medium text-amber-800">
+  ⚠️ PROTOTYPE C — Analyst workbench. Synthetic data only. Scanner divergence is the primary signal.
+</div>
+
+<!-- Nav -->
+<nav class="bg-csa-blue text-white shadow-lg">
+  <div class="max-w-7xl mx-auto px-4 flex items-center justify-between h-14">
+    <div class="flex items-center gap-3">
+      <span class="font-bold text-lg">RiskRubric <span class="text-xs bg-white text-csa-blue px-1.5 py-0.5 rounded ml-1">V2</span></span>
+      <span class="text-blue-200 text-sm font-normal ml-1 hidden sm:inline">Compare & Diverge</span>
+      <span class="hidden lg:block text-white/20 mx-1">|</span>
+      <a href="https://www.cloudsecurityalliance.org/" target="_blank" rel="noopener noreferrer" class="hidden lg:block" aria-label="Cloud Security Alliance">
+        <img src="/static/brand/CSA-logo-white.png" alt="Cloud Security Alliance" class="h-6 w-auto">
+      </a>
+      <a href="https://csai.foundation/" target="_blank" rel="noopener noreferrer" class="hidden lg:block" aria-label="CSAI Foundation">
+        <img src="/static/brand/csai-logo-full-white.png" alt="CSAI Foundation" class="h-6 w-auto">
+      </a>
+    </div>
+    <div class="flex items-center gap-4 text-sm">
+      <a href="../a-consensus-registry/index.html" class="hover:text-blue-200 transition-colors">Leaderboard</a>
+      <a href="../b-methodology-explainer/index.html" class="hover:text-blue-200 transition-colors">Methodology</a>
+      <a href="../index.html" class="border border-white/40 text-white/80 px-3 py-1 rounded text-xs hover:bg-white/10">← Switcher</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Compare Tray -->
+<section class="bg-white border-b border-gray-200 py-5">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="flex flex-wrap items-end gap-4 mb-4">
+      <div>
+        <h1 class="text-xl font-bold">Compare AI Services</h1>
+        <p class="text-sm text-gray-500">Select 2–4 services to compare consensus scores, individual scanner assessments, and divergence.</p>
+      </div>
+      <div class="flex flex-wrap gap-2 ml-auto">
+        <button onclick="clearAll()" class="text-sm text-red-600 border border-red-200 px-3 py-1.5 rounded-lg hover:bg-red-50 transition-colors">Clear All</button>
+        <button onclick="loadPreset('high-divergence')" class="text-sm bg-amber-100 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-lg hover:bg-amber-200 transition-colors">⚡ Load High-Divergence Example</button>
+        <button onclick="loadPreset('top-vs-bottom')" class="text-sm bg-blue-50 text-csa-blue border border-blue-200 px-3 py-1.5 rounded-lg hover:bg-blue-100 transition-colors">📊 Top vs. Bottom</button>
+      </div>
+    </div>
+
+    <!-- Service picker -->
+    <div id="service-picker" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
+      <div class="text-gray-400 text-sm col-span-full">Loading services…</div>
+    </div>
+
+    <!-- Filters row -->
+    <div class="flex flex-wrap gap-3 mt-4 pt-4 border-t border-gray-100 text-sm">
+      <div class="flex items-center gap-2">
+        <label class="font-medium text-gray-600">Service type:</label>
+        <select id="type-filter" class="border border-gray-300 rounded-lg px-2 py-1 text-sm">
+          <option value="all">All</option>
+          <option value="model">Models</option>
+          <option value="mcp_server">MCP Servers</option>
+          <option value="agent">Agents</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-2">
+        <label class="font-medium text-gray-600">Min confidence:</label>
+        <select id="conf-filter" class="border border-gray-300 rounded-lg px-2 py-1 text-sm">
+          <option value="1">Any (1+)</option>
+          <option value="2">2+ scanners</option>
+          <option value="3">3 scanners</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-2">
+        <input type="checkbox" id="div-only" class="rounded">
+        <label for="div-only" class="font-medium text-gray-600">Only divergent services</label>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Comparison Matrix -->
+<section class="py-8">
+  <div class="max-w-7xl mx-auto px-4">
+    <div id="comparison-empty" class="text-center py-16 text-gray-400">
+      <div class="text-5xl mb-4">📊</div>
+      <p class="text-lg font-medium">Select 2–4 services above to compare</p>
+      <p class="text-sm mt-1">Or try a preset: "High-Divergence Example" or "Top vs. Bottom"</p>
+    </div>
+
+    <div id="comparison-matrix" class="hidden">
+      <!-- Consensus vs Single-Scanner toggle -->
+      <div class="flex items-center gap-4 mb-5">
+        <span class="text-sm font-medium text-gray-700">View:</span>
+        <div class="flex rounded-lg border border-gray-300 overflow-hidden text-sm">
+          <button id="view-consensus" onclick="setView('consensus')" class="px-4 py-1.5 bg-csa-blue text-white font-medium">Consensus</button>
+          <button id="view-scanners" onclick="setView('scanners')" class="px-4 py-1.5 hover:bg-gray-50 text-gray-700">Per Scanner</button>
+        </div>
+        <span class="text-xs text-gray-400">Toggle to see how much consensus moved the number vs. any single scanner's assessment.</span>
+      </div>
+
+      <!-- Table -->
+      <div class="overflow-x-auto rounded-2xl border border-gray-200 shadow-sm bg-white">
+        <table class="min-w-full text-sm" id="compare-table">
+          <thead id="compare-thead"></thead>
+          <tbody id="compare-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Divergence legend -->
+      <div class="mt-4 flex flex-wrap gap-3 text-xs">
+        <span class="font-semibold text-gray-600">Divergence heat:</span>
+        <span class="heat-0 px-3 py-1 rounded">0–50 pts — Agreement</span>
+        <span class="heat-low px-3 py-1 rounded">51–100 pts — Minor</span>
+        <span class="heat-med px-3 py-1 rounded">101–150 pts — Notable</span>
+        <span class="heat-high px-3 py-1 rounded">151–249 pts — Significant</span>
+        <span class="heat-max px-3 py-1 rounded">250+ pts — Major</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Full leaderboard reference -->
+<section class="py-10 bg-white border-t border-gray-200">
+  <div class="max-w-7xl mx-auto px-4">
+    <h2 class="text-lg font-bold mb-4">Full Leaderboard Reference</h2>
+    <div class="overflow-x-auto rounded-xl border border-gray-200">
+      <table class="min-w-full text-sm">
+        <thead class="bg-gray-50 border-b border-gray-200">
+          <tr>
+            <th class="px-3 py-2 text-left font-semibold text-gray-600">Service</th>
+            <th class="px-3 py-2 text-center font-semibold text-gray-600">Grade</th>
+            <th class="px-3 py-2 text-center font-semibold text-gray-600">Score</th>
+            <th class="px-3 py-2 text-center font-semibold text-gray-600">Confidence</th>
+            <th class="px-3 py-2 text-center font-semibold text-gray-600">Divergence</th>
+            <th class="px-3 py-2"></th>
+          </tr>
+        </thead>
+        <tbody id="ref-tbody" class="divide-y divide-gray-100">
+          <tr><td colspan="6" class="px-3 py-4 text-center text-gray-400">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer class="bg-gray-900 text-gray-400 py-8 text-center text-sm">
+  © 2026 Cloud Security Alliance / CSAI Foundation · RiskRubric V2 · Synthetic data ·
+  <a href="../index.html" class="hover:text-white">← Prototype Switcher</a>
+</footer>
+
+<script>
+const API = '../../mock';
+const TYPE_ICONS = {model:'🤖', mcp_server:'🔌', agent:'🦾'};
+const PILLARS = ['transparency','reliability','security','privacy','safety','excessive_agency'];
+const PILLAR_LABELS = {
+  transparency:'Transparency', reliability:'Reliability', security:'Security',
+  privacy:'Privacy', safety:'Safety', excessive_agency:'Exc. Agency'
+};
+
+let allData = null;
+let selected = new Set();
+let currentView = 'consensus';
+
+async function fetchAll() {
+  const [services, submissions, scanners, consensuses] = await Promise.all([
+    fetch(`${API}/services.json`).then(r => r.json()),
+    fetch(`${API}/submissions.json`).then(r => r.json()),
+    fetch(`${API}/scanners.json`).then(r => r.json()),
+    fetch(`${API}/consensus.json`).then(r => r.json()),
+  ]);
+  const consensusMap = Object.fromEntries(consensuses.map(c => [c.service_id, c]));
+  const scannerMap = Object.fromEntries(scanners.map(s => [s.id, s]));
+  const submissionsByService = {};
+  for (const sub of submissions) {
+    if (!submissionsByService[sub.service_id]) submissionsByService[sub.service_id] = [];
+    submissionsByService[sub.service_id].push({...sub, scanner: scannerMap[sub.scanner_id]});
+  }
+  return {services, submissions, scanners, consensuses, consensusMap, scannerMap, submissionsByService};
+}
+
+function gradeClass(g) { return `grade-${g}`; }
+
+function heatClass(spread) {
+  if (spread <= 50) return 'heat-0';
+  if (spread <= 100) return 'heat-low';
+  if (spread <= 150) return 'heat-med';
+  if (spread <= 249) return 'heat-high';
+  return 'heat-max';
+}
+
+function renderPicker() {
+  const typeFilter = document.getElementById('type-filter').value;
+  const confFilter = parseInt(document.getElementById('conf-filter').value);
+  const divOnly = document.getElementById('div-only').checked;
+
+  const services = allData.services.filter(svc => {
+    if (typeFilter !== 'all' && svc.type !== typeFilter) return false;
+    const c = allData.consensusMap[svc.id];
+    if (!c) return false;
+    if (c.confidence_index < confFilter) return false;
+    if (divOnly && !c.high_divergence) return false;
+    return true;
+  });
+
+  const picker = document.getElementById('service-picker');
+  picker.innerHTML = services.map(svc => {
+    const c = allData.consensusMap[svc.id];
+    const isSelected = selected.has(svc.id);
+    return `
+    <button onclick="toggleSelect('${svc.id}')"
+      class="text-left p-2 rounded-xl border-2 transition-all ${isSelected ? 'border-csa-blue bg-blue-50' : 'border-gray-200 hover:border-blue-300 bg-white'}">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-xs text-gray-400">${TYPE_ICONS[svc.type]}</span>
+        <span class="text-xs font-bold px-1.5 py-0.5 rounded ${gradeClass(c?.consensus_grade)}">${c?.consensus_grade || '?'}</span>
+      </div>
+      <div class="font-semibold text-xs leading-tight">${svc.name}</div>
+      <div class="text-xs text-gray-400">${c?.consensus_score_1000 || '—'}</div>
+      ${c?.high_divergence ? '<div class="text-xs text-amber-600">⚡ div</div>' : ''}
+      ${isSelected ? '<div class="text-xs text-csa-blue font-semibold mt-1">✓ Selected</div>' : ''}
+    </button>`;
+  }).join('');
+}
+
+function toggleSelect(id) {
+  if (selected.has(id)) {
+    selected.delete(id);
+  } else if (selected.size < 4) {
+    selected.add(id);
+  } else {
+    alert('Maximum 4 services. Deselect one first.');
+    return;
+  }
+  renderPicker();
+  renderMatrix();
+}
+
+function clearAll() {
+  selected.clear();
+  renderPicker();
+  renderMatrix();
+}
+
+function loadPreset(name) {
+  selected.clear();
+  if (name === 'high-divergence') {
+    const ids = ['svc-003', 'svc-001', 'svc-005'];
+    ids.forEach(id => selected.add(id));
+  } else if (name === 'top-vs-bottom') {
+    const sorted = allData.consensuses
+      .filter(c => allData.services.find(s => s.id === c.service_id))
+      .sort((a,b) => b.consensus_score_1000 - a.consensus_score_1000);
+    if (sorted[0]) selected.add(sorted[0].service_id);
+    if (sorted[1]) selected.add(sorted[1].service_id);
+    if (sorted[sorted.length-1]) selected.add(sorted[sorted.length-1].service_id);
+    if (sorted[sorted.length-2]) selected.add(sorted[sorted.length-2].service_id);
+  }
+  renderPicker();
+  renderMatrix();
+}
+
+function setView(v) {
+  currentView = v;
+  document.getElementById('view-consensus').className = v === 'consensus'
+    ? 'px-4 py-1.5 bg-csa-blue text-white font-medium'
+    : 'px-4 py-1.5 hover:bg-gray-50 text-gray-700';
+  document.getElementById('view-scanners').className = v === 'scanners'
+    ? 'px-4 py-1.5 bg-csa-blue text-white font-medium'
+    : 'px-4 py-1.5 hover:bg-gray-50 text-gray-700';
+  renderMatrix();
+}
+
+function renderMatrix() {
+  const empty = document.getElementById('comparison-empty');
+  const matrix = document.getElementById('comparison-matrix');
+
+  if (selected.size < 2) {
+    empty.classList.remove('hidden');
+    matrix.classList.add('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+  matrix.classList.remove('hidden');
+
+  const selectedServices = [...selected].map(id => ({
+    svc: allData.services.find(s => s.id === id),
+    c: allData.consensusMap[id],
+    subs: allData.submissionsByService[id] || [],
+  })).filter(x => x.svc);
+
+  if (currentView === 'consensus') {
+    renderConsensusMatrix(selectedServices);
+  } else {
+    renderScannerMatrix(selectedServices);
+  }
+}
+
+function renderConsensusMatrix(items) {
+  const thead = document.getElementById('compare-thead');
+  const tbody = document.getElementById('compare-tbody');
+
+  thead.innerHTML = `<tr class="bg-gray-50 border-b border-gray-200">
+    <th class="px-4 py-3 text-left font-semibold text-gray-600 sticky left-0 bg-gray-50 z-10">Pillar</th>
+    ${items.map(({svc, c}) => `
+      <th class="compare-col px-4 py-3 text-center font-semibold text-gray-600">
+        <div class="font-bold">${svc.name}</div>
+        <div class="text-xs text-gray-400 font-normal">${svc.vendor}</div>
+        <div class="flex items-center justify-center gap-2 mt-1">
+          <span class="pill ${gradeClass(c?.consensus_grade)} text-sm px-2 py-0.5">${c?.consensus_grade}</span>
+          <span class="font-bold">${c?.consensus_score_1000}</span>
+        </div>
+        <div class="text-xs text-gray-400">${c?.confidence_index} scanner${c?.confidence_index !== 1 ? 's' : ''}</div>
+        ${c?.high_divergence ? '<div class="text-xs text-amber-600 font-semibold">⚡ High divergence</div>' : ''}
+      </th>
+    `).join('')}
+  </tr>`;
+
+  const rows = PILLARS.map(p => {
+    const cells = items.map(({c}) => {
+      const mean = c?.pillar_means?.[p];
+      const spread = c?.pillar_divergence?.[p]?.spread || 0;
+      const heat = heatClass(spread);
+      return `<td class="px-4 py-3 text-center compare-col">
+        <div class="font-bold text-base">${mean?.toFixed(0) || '—'}</div>
+        <div class="text-xs ${heat} px-2 py-0.5 rounded mt-1">spread: ${spread}</div>
+      </td>`;
+    }).join('');
+    return `<tr class="border-b border-gray-100 hover:bg-gray-50">
+      <td class="px-4 py-3 font-semibold text-sm sticky left-0 bg-white z-10">${PILLAR_LABELS[p]}</td>
+      ${cells}
+    </tr>`;
+  });
+
+  tbody.innerHTML = rows.join('') + `
+    <tr class="bg-gray-50 border-t-2 border-gray-300">
+      <td class="px-4 py-3 font-bold text-sm sticky left-0 bg-gray-50 z-10">Composite (0–1000)</td>
+      ${items.map(({c}) => `
+        <td class="px-4 py-3 text-center compare-col">
+          <div class="text-2xl font-black">${c?.consensus_score_1000 || '—'}</div>
+          <div class="text-xs text-gray-500">TRS: ${c?.consensus_trs?.toFixed(3)}</div>
+        </td>
+      `).join('')}
+    </tr>`;
+}
+
+function renderScannerMatrix(items) {
+  const thead = document.getElementById('compare-thead');
+  const tbody = document.getElementById('compare-tbody');
+  const allScanners = allData.scanners;
+
+  thead.innerHTML = `<tr class="bg-gray-50 border-b border-gray-200">
+    <th class="px-4 py-3 text-left font-semibold text-gray-600 sticky left-0 bg-gray-50 z-10">Pillar / Scanner</th>
+    ${items.map(({svc}) => `
+      <th class="compare-col px-4 py-3 text-center font-semibold text-gray-600" colspan="${Math.max(allScanners.length, 1)}">
+        ${svc.name}
+      </th>
+    `).join('')}
+  </tr>
+  <tr class="bg-gray-50 border-b border-gray-200 text-xs">
+    <th class="px-4 py-2 sticky left-0 bg-gray-50 z-10"></th>
+    ${items.map(({subs}) => {
+      const submittedScannerIds = subs.map(s => s.scanner_id);
+      return allScanners.map(sc => `
+        <th class="px-3 py-2 text-center ${submittedScannerIds.includes(sc.id) ? 'text-gray-600' : 'text-gray-300'}">
+          ${sc.org_name.split(' ')[0]}
+        </th>
+      `).join('');
+    }).join('')}
+  </tr>`;
+
+  const rows = PILLARS.map(p => {
+    const cells = items.flatMap(({subs}) =>
+      allScanners.map(sc => {
+        const sub = subs.find(s => s.scanner_id === sc.id);
+        if (!sub) return `<td class="px-3 py-3 text-center text-gray-200 text-xs">—</td>`;
+        const score = sub.pillar_scores[p];
+        return `<td class="px-3 py-3 text-center">
+          <div class="font-semibold">${score}</div>
+        </td>`;
+      })
+    ).join('');
+    return `<tr class="border-b border-gray-100 hover:bg-gray-50">
+      <td class="px-4 py-3 font-semibold text-sm sticky left-0 bg-white z-10">${PILLAR_LABELS[p]}</td>
+      ${cells}
+    </tr>`;
+  });
+
+  const compositeRow = `<tr class="bg-gray-50 border-t-2 border-gray-300">
+    <td class="px-4 py-3 font-bold text-sm sticky left-0 bg-gray-50 z-10">Overall Score</td>
+    ${items.flatMap(({c, subs}) =>
+      allScanners.map(sc => {
+        const sub = subs.find(s => s.scanner_id === sc.id);
+        if (!sub) return `<td class="px-3 py-3 text-center text-gray-200">—</td>`;
+        return `<td class="px-3 py-3 text-center">
+          <div class="font-bold text-lg">${sub.score_1000}</div>
+          <div class="text-xs font-bold px-1 rounded ${gradeClass(sub.grade)}">${sub.grade}</div>
+          <div class="text-xs text-gray-400 mt-0.5">consensus: ${c?.consensus_score_1000}</div>
+        </td>`;
+      })
+    ).join('')}
+  </tr>`;
+
+  tbody.innerHTML = rows.join('') + compositeRow;
+}
+
+function renderRefLeaderboard() {
+  const {services, consensusMap} = allData;
+  const sorted = [...services]
+    .map(s => ({s, c: consensusMap[s.id]}))
+    .filter(x => x.c)
+    .sort((a,b) => b.c.consensus_score_1000 - a.c.consensus_score_1000);
+
+  document.getElementById('ref-tbody').innerHTML = sorted.map(({s, c}, i) => `
+    <tr class="hover:bg-gray-50 cursor-pointer" onclick="toggleSelect('${s.id}')">
+      <td class="px-3 py-2">
+        <div class="font-semibold">${s.name}</div>
+        <div class="text-xs text-gray-500">${s.vendor} · ${TYPE_ICONS[s.type]}</div>
+      </td>
+      <td class="px-3 py-2 text-center">
+        <span class="pill ${gradeClass(c.consensus_grade)}">${c.consensus_grade}</span>
+      </td>
+      <td class="px-3 py-2 text-center font-bold">${c.consensus_score_1000}</td>
+      <td class="px-3 py-2 text-center text-sm">${c.confidence_index === 1 ? '⚠ 1' : '✓ ' + c.confidence_index}</td>
+      <td class="px-3 py-2 text-center">${c.high_divergence ? '<span class="text-amber-600 text-xs font-semibold">⚡ High</span>' : '<span class="text-gray-300 text-xs">—</span>'}</td>
+      <td class="px-3 py-2 text-right">
+        <span class="${selected.has(s.id) ? 'text-csa-blue font-semibold text-xs' : 'text-gray-400 text-xs'}">
+          ${selected.has(s.id) ? '✓ Added' : '+ Compare'}
+        </span>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// Wire filters
+['type-filter','conf-filter','div-only'].forEach(id => {
+  document.getElementById(id).addEventListener('change', () => {
+    renderPicker();
+  });
+});
+
+fetchAll().then(data => {
+  allData = data;
+  renderPicker();
+  renderRefLeaderboard();
+  renderMatrix();
+}).catch(console.error);
+</script>
+</body>
+</html>
