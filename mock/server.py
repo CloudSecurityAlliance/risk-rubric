@@ -105,6 +105,20 @@ def leaderboard(
 ):
     services = {s["id"]: s for s in load("services.json")}
     consensuses = load("consensus.json")
+    submissions = {s["id"]: s for s in load("submissions.json")}
+    scanners = {s["id"]: s for s in load("scanners.json")}
+
+    def contributors(c):
+        # Mirror the live API: partner attribution travels with every row
+        seen, out = set(), []
+        for sub_id in c.get("contributing_submission_ids", []):
+            sub = submissions.get(sub_id)
+            sc = scanners.get(sub["scanner_id"]) if sub else None
+            if sc and sc["slug"] not in seen:
+                seen.add(sc["slug"])
+                out.append({"slug": sc["slug"], "org_name": sc["org_name"],
+                            "logo_url": sc.get("logo_url")})
+        return out
 
     rows = []
     for c in consensuses:
@@ -122,8 +136,12 @@ def leaderboard(
             "high_divergence": c.get("high_divergence", False),
             "pillar_means": c["pillar_means"],
             "pillar_divergence": c["pillar_divergence"],
+            "contributing_scanners": contributors(c),
         })
 
+    if pillar:
+        rows.sort(key=lambda r: r["pillar_means"].get(pillar, 0), reverse=True)
+        return rows
     sort_key = sort if sort in ("consensus_score_1000", "consensus_trs", "confidence_index") else "consensus_score_1000"
     reverse = sort_key != "consensus_trs"
     rows.sort(key=lambda r: r[sort_key], reverse=reverse)

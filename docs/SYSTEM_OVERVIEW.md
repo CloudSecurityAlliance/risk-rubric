@@ -238,7 +238,7 @@ riskrubric-v2/
 
 Base URL (production): `https://riskrubric.ai` (or `http://localhost:8006` in Docker)
 
-All responses are JSON. All public GET endpoints require no authentication. POST endpoints require an `X-Api-Key` header (scanner key or admin key, depending on endpoint).
+All responses are JSON. All public GET endpoints require no authentication. Partner endpoints require the scanner API key as `Authorization: Bearer rrk_…` (or legacy `X-Scanner-Key`); admin endpoints require `X-Admin-Key`. Full partner-facing documentation: [`partner-kit/PARTNER_GUIDE.md`](../partner-kit/PARTNER_GUIDE.md).
 
 ### Public read endpoints
 
@@ -336,13 +336,13 @@ Machine-readable `methodology.schema.json` (same file as the downloadable artifa
 
 Returns an array of service+consensus+submissions objects for up to 4 services. Used by the Compare & Diverge prototype.
 
-### Partner submission endpoint
+### Partner submission endpoints
 
 #### `POST /api/submissions`
 
-**Auth:** `X-Api-Key: <scanner-api-key>`
+**Auth:** `Authorization: Bearer rrk_live_…` (scanner key; `X-Scanner-Key` also accepted)
 
-**Request body:**
+**Request body** (full schema: `partner-kit/submission.schema.json`):
 ```json
 {
   "service_id": "svc-001",
@@ -356,42 +356,68 @@ Returns an array of service+consensus+submissions objects for up to 4 services. 
     "safety": 835,
     "excessive_agency": 820
   },
+  "idempotency_key": "svc-001-2026-07-15-run1",
+  "scan_started_at": "2026-07-15T08:00:00Z",
+  "scan_completed_at": "2026-07-15T11:30:00Z",
   "coi_disclosed": false,
   "coi_note": null,
   "evidence_uri": "https://pointguardai.com/evidence/run-20260715",
   "reproducibility_runs": 3,
+  "native_categories": {"optional": "scanner-native taxonomy passthrough"},
+  "category_mapping_version": "partner-mapping-v1",
+  "engine_version": "scanner-2.4.1",
   "is_synthetic": false
 }
 ```
 
-**Validation gates (any failure → `status: rejected`):**
+**Validation gates (any failure → stored as `rejected`, returned as `422`):**
 1. All six pillar scores present and in [0, 1000]
 2. TRS in [0, 1]
 3. `methodology_version_id` is a known, published version
 4. Scanner's `covered_service_types` includes the target service's type
-5. COI: if scanner org affiliates the service vendor and `coi_disclosed != true` → reject
+5. COI: if scanner org/affiliate matches the service vendor and `coi_disclosed != true` → reject
+6. Polarity consistency: `trs` vs. weighted pillar composite within ±0.25
 
-**Response:** `201 Created` with the created `ScanSubmission` (status: `received`). A rejected submission returns `201` with `status: rejected` and `validation_errors` populated.
+Advisory warnings (stored, never auto-reject): `reproducibility_runs < 2`, missing `scan_completed_at`.
+
+**Responses:** `201` (received) · `200` + `X-Idempotent-Replay: true` (idempotency-key replay) · `422` (rejected — body carries machine-readable `validation_errors`; the rejected record is retained append-only for audit).
+
+#### `POST /api/submissions/batch`
+
+Bulk ingestion — up to **500 items per call**, processed independently; always `200` with index-aligned per-item results (`received`/`rejected`/`replayed`/`error` + errors/warnings). Built for large partner backfills (e.g. PointGuard's MCP-server corpus).
+
+#### `GET /api/submissions` · `GET /api/submissions/{id}`
+
+Scanner-scoped status polling (each scanner sees only its own submissions).
+
+#### Webhooks
+
+Scanners with a registered `webhook_url` receive `submission.status_changed` POSTs on every transition, HMAC-SHA256 signed (`X-RiskRubric-Signature`). Best-effort delivery; polling is the source of truth.
 
 ### Admin endpoints (CSA staff only)
 
-**Auth:** `X-Api-Key: <admin-key>`
+**Auth:** `X-Admin-Key: <admin-key>`
 
 | Method | Path | Action |
 |---|---|---|
 | `POST` | `/api/admin/submissions/{id}/validate` | Move `received` → `validated` |
 | `POST` | `/api/admin/submissions/{id}/publish` | Move `validated` → `published`; triggers consensus recompute |
-| `POST` | `/api/admin/submissions/{id}/reject` | Move any → `rejected` with reason |
+| `POST` | `/api/admin/submissions/{id}/reject` | Reject with reason (pre-publication only) |
+| `POST` | `/api/admin/submissions/{id}/withdraw` | Withdraw; published submissions leave consensus immediately |
 | `POST` | `/api/admin/submissions/{id}/dispute` | Move `published` → `disputed` (stub; full workflow TBD) |
+| `POST` | `/api/admin/scanners/{slug}/suspend` | Suspend scanner; its published scores leave consensus (auto-recompute all affected services) |
+| `POST` | `/api/admin/scanners/{slug}/reinstate` | Reinstate; scores re-enter consensus |
+| `POST` | `/api/admin/scanners/{slug}/keys` | Issue/rotate the scanner's API key (raw key shown once) |
 | `GET` | `/api/admin/audit?entity_type=&entity_id=&limit=` | Audit log query |
 | `POST` | `/api/admin/consensus/recompute/{service_id}` | Manual consensus refresh for a service |
 
-### Submission status lifecycle
+### Submission status lifecycle (enforced state machine — illegal transitions → 409)
 
 ```
-received  ──(admin validate)──►  validated  ──(admin publish)──►  published
-    │                                                                  │
-    └──(admin reject)──►  rejected                    (admin dispute)──►  disputed
+received ──(validate)──► validated ──(publish)──► published ──(dispute)──► disputed
+    │                        │                        │                       │
+    └──(reject)──► rejected ◄┘            (withdraw)──► withdrawn ◄──(withdraw)
+         [terminal — resubmit instead]      [recomputes consensus if was published]
 ```
 
 ---

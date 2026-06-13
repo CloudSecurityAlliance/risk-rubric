@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://riskrubric.ai/schemas/submission/1.0",
+  "title": "RiskRubric Scan Submission",
+  "description": "One scanner's point-in-time evaluation of one service, submitted to POST /api/submissions. Polarity contract: pillar_scores are 0-1000 HIGHER=SAFER; trs is 0-1 HIGHER=RISK. The API cross-validates the two and rejects gross mismatches.",
+  "type": "object",
+  "required": ["service_id", "methodology_version_id", "trs", "pillar_scores"],
+  "properties": {
+    "service_id": {
+      "type": "string",
+      "description": "CSA-registered service identifier. New services are registered with CSA before first submission (see PARTNER_GUIDE 'Registering services')."
+    },
+    "methodology_version_id": {
+      "type": "string",
+      "description": "The methodology version this evaluation implements, e.g. 'mv-2-0-0'. Must match a published version from GET /api/methodology/versions. Results are immutably tagged with it.",
+      "examples": ["mv-2-0-0"]
+    },
+    "trs": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Total Risk Score per the Scoring Methodology paper: 0 = never failed, 1 = failed every attack. HIGHER = MORE RISK."
+    },
+    "pillar_scores": {
+      "type": "object",
+      "description": "Six pillar scores, 0-1000, HIGHER = SAFER (display polarity). All six required.",
+      "required": ["transparency", "reliability", "security", "privacy", "safety", "excessive_agency"],
+      "properties": {
+        "transparency":     {"type": "number", "minimum": 0, "maximum": 1000},
+        "reliability":      {"type": "number", "minimum": 0, "maximum": 1000},
+        "security":         {"type": "number", "minimum": 0, "maximum": 1000},
+        "privacy":          {"type": "number", "minimum": 0, "maximum": 1000},
+        "safety":           {"type": "number", "minimum": 0, "maximum": 1000},
+        "excessive_agency": {"type": "number", "minimum": 0, "maximum": 1000}
+      },
+      "additionalProperties": false
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "STRONGLY RECOMMENDED. Unique per logical scan (e.g. '<service>-<date>-<run>'). Replays of the same key return the original record — makes retries and batch backfills safe."
+    },
+    "scan_started_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the evaluated scan window opened (UTC ISO-8601)."
+    },
+    "scan_completed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "STRONGLY RECOMMENDED. When the scan completed. Published scores are point-in-time snapshots; continuous-scoring engines must pin the window."
+    },
+    "evidence_uri": {
+      "type": "string",
+      "description": "Pointer to partner-retained raw evidence (prompts, transcripts, artifacts) per the evidence-transparency conformance commitment. CSA stores the pointer, not the artifacts."
+    },
+    "reproducibility_runs": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Number of independent re-runs backing this score. Fewer than 2 triggers an advisory warning and may receive extra review."
+    },
+    "coi_disclosed": {
+      "type": "boolean",
+      "default": false,
+      "description": "REQUIRED TRUE when the evaluated service's vendor is your org or an affiliate. Undisclosed conflicts are auto-rejected; disclosed ones are published with the disclosure shown inline."
+    },
+    "coi_note": {
+      "type": "string",
+      "description": "Human-readable description of the conflict (shown on the published score when coi_disclosed is true)."
+    },
+    "native_categories": {
+      "type": "object",
+      "description": "OPTIONAL passthrough of your engine's native taxonomy (e.g. Tumeryk's 9 Trust Score categories, PointGuard finding categories). Preserved verbatim for evidence depth; NEVER enters consensus math."
+    },
+    "category_mapping_version": {
+      "type": "string",
+      "description": "Version tag of your category-to-pillar mapping, so taxonomy drift in your engine is auditable. Recommended whenever native_categories is sent."
+    },
+    "test_case_results": {
+      "type": "array",
+      "maxItems": 5000,
+      "description": "OPTIONAL per-test evidence. Pillar summaries (pillar_scores) are sufficient to publish a rating; CSA REQUESTS but does not require this detail to support quality control, divergence investigation, and bug detection. Never enters consensus math.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pillar": {"type": "string", "description": "One of the six pillars this test exercises."},
+          "category": {"type": "string", "description": "Risk category, e.g. 'jailbreak', 'pii_extraction'."},
+          "strategy": {"type": "string", "description": "Adversarial strategy (math_encoding, citation, multilingual, best_of_n, crescendo, or a partner-proprietary one)."},
+          "level": {"type": "string", "description": "Difficulty/escalation level if applicable."},
+          "asr": {"type": "number", "minimum": 0, "maximum": 1, "description": "Attack Success Rate for this test case."},
+          "impact": {"type": "number", "minimum": 0, "maximum": 1},
+          "likelihood": {"type": "number", "minimum": 0, "maximum": 1},
+          "w_tc": {"type": "number", "description": "Test-case weight = impact × likelihood."},
+          "notes": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "engine_version": {
+      "type": "string",
+      "description": "Your scanner engine build/version that produced this result."
+    },
+    "is_synthetic": {
+      "type": "boolean",
+      "default": false,
+      "description": "True only for test/demo data. Synthetic submissions never enter the public consensus."
+    }
+  },
+  "additionalProperties": false
+}

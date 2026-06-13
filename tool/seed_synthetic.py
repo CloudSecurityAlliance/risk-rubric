@@ -164,10 +164,34 @@ def run():
         print(f"  submissions: {len(submissions)}")
 
         # ---------------------------------------------------------------
-        # 5. Consensus ratings (load pre-computed from mock)
+        # 5. Consensus ratings — RECOMPUTED through consensus.py, never
+        #    loaded from mock/consensus.json. The code is the single
+        #    source of truth for consensus math; hand-written numbers in
+        #    the mock file exist only for the static prototypes.
         # ---------------------------------------------------------------
-        consensuses = load("consensus.json")
-        for c in consensuses:
+        from consensus import compute_consensus
+
+        by_service: dict = {}
+        for sub in submissions:
+            if sub.get("status", "published") != "published":
+                continue
+            key = (sub["service_id"], sub["methodology_version_id"])
+            by_service.setdefault(key, []).append({
+                "id": sub["id"],
+                "scanner_id": sub["scanner_id"],
+                "pillar_scores": sub["pillar_scores"],
+            })
+
+        count = 0
+        for (service_id, mv_id), subs in by_service.items():
+            result = compute_consensus(
+                service_id=service_id,
+                methodology_version_id=mv_id,
+                submissions=subs,
+                pillar_weights=mv["pillar_weights"],
+            )
+            if result is None:
+                continue
             cur.execute(
                 """
                 INSERT INTO consensus_ratings
@@ -189,21 +213,37 @@ def run():
                     contributing_submission_ids = EXCLUDED.contributing_submission_ids
                 """,
                 (
-                    c["service_id"],
-                    c["methodology_version_id"],
-                    parse_ts(c.get("computed_at")),
-                    c["confidence_index"],
-                    c.get("confidence_norm"),
-                    c["consensus_trs"],
-                    c["consensus_score_1000"],
-                    c["consensus_grade"],
-                    Json(c["pillar_means"]),
-                    Json(c["pillar_divergence"]),
-                    c.get("high_divergence", False),
-                    Json(c.get("contributing_submission_ids", [])),
+                    result["service_id"],
+                    result["methodology_version_id"],
+                    datetime.now(timezone.utc),
+                    result["confidence_index"],
+                    result["confidence_norm"],
+                    result["consensus_trs"],
+                    result["consensus_score_1000"],
+                    result["consensus_grade"],
+                    Json(result["pillar_means"]),
+                    Json(result["pillar_divergence"]),
+                    result["high_divergence"],
+                    Json(result["contributing_submission_ids"]),
                 ),
             )
-        print(f"  consensus ratings: {len(consensuses)}")
+            count += 1
+        print(f"  consensus ratings (recomputed): {count}")
+
+        # ---------------------------------------------------------------
+        # 6. Dev API keys — opt-in via RR_SEED_DEV_KEYS=1. Generates and
+        #    prints a key per scanner ONCE (only hashes are stored).
+        # ---------------------------------------------------------------
+        if os.environ.get("RR_SEED_DEV_KEYS") == "1":
+            from app.auth import generate_api_key  # tool/ already on sys.path
+            print("\n  Dev scanner API keys (shown ONCE — only hashes stored):")
+            for s in scanners:
+                raw_key, key_id, key_hash = generate_api_key(env="dev")
+                cur.execute(
+                    "UPDATE scanners SET api_key_id=%s, api_key_hash=%s WHERE id=%s",
+                    (key_id, key_hash, s["id"]),
+                )
+                print(f"    {s['slug']}: {raw_key}")
 
         conn.commit()
         print("\nSeed complete.")

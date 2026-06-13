@@ -6,7 +6,6 @@
   "version": "2.0.0",
   "released_at": "2026-07-29",
   "steward": "Cloud Security Alliance (CSA) / CSAI Foundation",
-  "is_synthetic": true,
 
   "service_types": [
     {

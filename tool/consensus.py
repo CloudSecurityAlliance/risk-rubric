@@ -159,6 +159,15 @@ def compute_consensus(
     if not submissions:
         return None
 
+    # Guard: a typo'd version record (weights not summing to 1) would
+    # silently deflate every consensus score — fail loudly instead.
+    weight_total = sum(pillar_weights.get(p, 0.0) for p in PILLARS)
+    if abs(weight_total - 1.0) > 1e-6:
+        raise ValueError(
+            f"pillar_weights for the six pillars sum to {weight_total:.6f}, "
+            "expected 1.0 — check the methodology version record"
+        )
+
     pillar_means: dict = {}
     pillar_divergence: dict = {}
 

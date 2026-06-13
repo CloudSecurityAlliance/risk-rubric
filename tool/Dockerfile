@@ -22,6 +22,9 @@ COPY brand/ /app/static/brand/
 # Legacy V1 archive — served at /legacy
 COPY prototypes/legacy/ /app/legacy/
 
+# Methodology PDFs (the two CSA papers) — served at /downloads
+COPY docs/methodology/ /app/downloads/
+
 EXPOSE 8006
 
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \

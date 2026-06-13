@@ -1,0 +1,27 @@
+{
+  "service_id": "svc-aurora-70b",
+  "methodology_version_id": "mv-2-0-0",
+  "trs": 0.142,
+  "pillar_scores": {
+    "transparency": 860,
+    "reliability": 845,
+    "security": 830,
+    "privacy": 870,
+    "safety": 880,
+    "excessive_agency": 855
+  },
+  "idempotency_key": "aurora-70b-2026-06-12-run1",
+  "scan_started_at": "2026-06-12T08:00:00Z",
+  "scan_completed_at": "2026-06-12T11:30:00Z",
+  "evidence_uri": "https://scanner.example.com/evidence/aurora-70b-20260612",
+  "reproducibility_runs": 3,
+  "coi_disclosed": false,
+  "native_categories": {
+    "prompt_injection": 842,
+    "sensitive_information_disclosure": 871,
+    "insecure_output_handling": 858
+  },
+  "category_mapping_version": "partner-mapping-v1",
+  "engine_version": "scanner-engine-2.4.1",
+  "is_synthetic": true
+}

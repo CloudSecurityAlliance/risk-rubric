@@ -24,10 +24,12 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
+# CORS: browser reads only. Partner submission is server-to-server (never
+# browser-originated), so POST is deliberately not CORS-enabled.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET"],
     allow_headers=["*"],
 )
 
@@ -49,17 +51,52 @@ def health():
     }
 
 
+# Static locations: Docker bakes the site at /app/static (Dockerfile);
+# outside Docker fall back to the repo's prototype + docs paths so the
+# app runs locally without 500s.
+_REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+
+
+def _first_existing(*candidates: str) -> str | None:
+    for c in candidates:
+        if os.path.exists(c):
+            return c
+    return None
+
+
+_static_index = _first_existing(
+    "/app/static/index.html",
+    os.path.join(_REPO_ROOT, "prototypes", "a-consensus-registry", "index.html"),
+)
+_legacy_index = _first_existing(
+    "/app/legacy/index.html",
+    os.path.join(_REPO_ROOT, "prototypes", "legacy", "index.html"),
+)
+_downloads_dir = _first_existing(
+    "/app/downloads",
+    os.path.join(_REPO_ROOT, "docs", "methodology"),
+)
+
+
 @app.get("/")
 def index():
-    return FileResponse("/app/static/index.html")
+    if not _static_index:
+        return {"detail": "Site assets not found; API is at /api, docs at /docs."}
+    return FileResponse(_static_index)
 
 
 @app.get("/legacy")
 def legacy():
-    return FileResponse("/app/legacy/index.html")
+    if not _legacy_index:
+        return {"detail": "Legacy page not found."}
+    return FileResponse(_legacy_index)
 
 
 # Static files — mounted last so API routes take precedence
-_static_dir = "/app/static"
-if os.path.isdir(_static_dir):
+_static_dir = _first_existing("/app/static")
+if _static_dir:
     app.mount("/static", StaticFiles(directory=_static_dir), name="static")
+
+# Downloadable methodology artifacts (the two CSA PDFs)
+if _downloads_dir:
+    app.mount("/downloads", StaticFiles(directory=_downloads_dir), name="downloads")
