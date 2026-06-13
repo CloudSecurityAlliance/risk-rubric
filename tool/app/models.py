@@ -4,6 +4,7 @@ from datetime import datetime
 from sqlalchemy import (
     Column, String, Text, Boolean, Integer, Numeric,
     TIMESTAMP, ARRAY, ForeignKey, Enum as SAEnum, func,
+    UniqueConstraint,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
@@ -64,7 +65,18 @@ class Scanner(Base):
     )
     methodology_version = Column(String, ForeignKey("methodology_versions.id"))
     contact = Column(Text)
+    # API key: rrk_<env>_<key_id>_<secret>. key_id is the indexed lookup
+    # column; only the bcrypt hash of the full key is stored.
+    api_key_id = Column(String, unique=True, index=True)
     api_key_hash = Column(Text)
+    # Optional partner webhook for submission status-change callbacks,
+    # HMAC-SHA256 signed with webhook_secret (see app/webhooks.py).
+    webhook_url = Column(Text)
+    webhook_secret = Column(Text)
+    # Vendors this scanner's org owns or is affiliated with — drives the
+    # COI gate (CLAUDE.md §8.4): scanning an affiliated vendor's service
+    # without coi_disclosed=true is a rejection.
+    affiliated_vendors = Column(JSONB, nullable=False, default=list)
     created_at = Column(TIMESTAMP(timezone=True), nullable=False, server_default=func.now())
     updated_at = Column(TIMESTAMP(timezone=True), nullable=False, server_default=func.now())
 
@@ -87,9 +99,20 @@ class Service(Base):
     updated_at = Column(TIMESTAMP(timezone=True), nullable=False, server_default=func.now())
 
     submissions = relationship("ScanSubmission", back_populates="service")
-    consensus_rating = relationship(
-        "ConsensusRating", back_populates="service", uselist=False
-    )
+    # One ConsensusRating per methodology version (PK is service_id +
+    # methodology_version_id) — a list the moment methodology 2.1.0 ships.
+    consensus_ratings = relationship("ConsensusRating", back_populates="service")
+
+    @property
+    def consensus_rating(self):
+        """Most recently computed consensus across methodology versions.
+
+        Read endpoints display one headline rating per service; this picks
+        the latest computed_at. Per-version history stays in consensus_ratings.
+        """
+        if not self.consensus_ratings:
+            return None
+        return max(self.consensus_ratings, key=lambda c: c.computed_at)
 
 
 class ScanSubmission(Base):
@@ -117,8 +140,28 @@ class ScanSubmission(Base):
     reproducibility_runs = Column(Integer, default=1)
     is_synthetic = Column(Boolean, nullable=False, default=False)
     validation_errors = Column(JSONB, default=list)
+    validation_warnings = Column(JSONB, default=list)
     published_at = Column(TIMESTAMP(timezone=True))
+    # Partner-supplied dedup key — replays of the same (scanner, key) return
+    # the original record instead of creating a duplicate (batch backfills).
+    idempotency_key = Column(String, index=True)
+    # Point-in-time snapshot semantics: when the scan actually ran. Required
+    # discipline for partners with continuous/real-time scoring (Tumeryk).
+    scan_started_at = Column(TIMESTAMP(timezone=True))
+    scan_completed_at = Column(TIMESTAMP(timezone=True))
+    # Scanner-native category scores (e.g. Tumeryk's 9 Trust Score categories,
+    # PointGuard finding categories), preserved verbatim for evidence depth.
+    # Never enters consensus math — pillar_scores is the only consensus input.
+    native_categories = Column(JSONB)
+    # Version tag of the scanner's category→pillar mapping, so taxonomy drift
+    # in partner engines is auditable.
+    category_mapping_version = Column(String)
+    engine_version = Column(String)
     created_at = Column(TIMESTAMP(timezone=True), nullable=False, server_default=func.now())
+
+    __table_args__ = (
+        UniqueConstraint("scanner_id", "idempotency_key", name="uq_scanner_idempotency"),
+    )
 
     scanner = relationship("Scanner", back_populates="submissions")
     service = relationship("Service", back_populates="submissions")
@@ -167,7 +210,7 @@ class ConsensusRating(Base):
     high_divergence = Column(Boolean, nullable=False, default=False)
     contributing_submission_ids = Column(JSONB, nullable=False, default=list)
 
-    service = relationship("Service", back_populates="consensus_rating")
+    service = relationship("Service", back_populates="consensus_ratings")
 
 
 class AuditLog(Base):

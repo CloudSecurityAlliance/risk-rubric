@@ -42,17 +42,28 @@ CREATE TABLE scanners (
     display_name            TEXT NOT NULL,
     homepage_url            TEXT,
     logo_url                TEXT,
-    covered_service_types   service_type[] NOT NULL DEFAULT '{}',
+    -- JSONB (not service_type[]) to match the ORM, which owns this schema
+    -- via create_all; this file is kept in sync by hand + migrations/.
+    covered_service_types   JSONB NOT NULL DEFAULT '[]',
     conformance_status      conformance_status NOT NULL DEFAULT 'applicant',
     methodology_version     TEXT REFERENCES methodology_versions(id),
     contact                 TEXT,
-    api_key_hash            TEXT,                  -- bcrypt hash of scanner's submission key
+    -- API key: rrk_<env>_<key_id>_<secret>. key_id stored clear for O(1)
+    -- lookup; the bcrypt hash of the FULL key is what's verified.
+    api_key_id              TEXT UNIQUE,
+    api_key_hash            TEXT,
+    -- Optional status-change webhook (HMAC-SHA256 signed with webhook_secret)
+    webhook_url             TEXT,
+    webhook_secret          TEXT,
+    -- Vendors affiliated with this scanner's org — drives the COI gate
+    affiliated_vendors      JSONB NOT NULL DEFAULT '[]',
     created_at              TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at              TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE INDEX idx_scanners_slug ON scanners(slug);
 CREATE INDEX idx_scanners_status ON scanners(conformance_status);
+CREATE INDEX idx_scanners_api_key_id ON scanners(api_key_id);
 
 -- ---------------------------------------------------------------------------
 -- services
@@ -95,7 +106,17 @@ CREATE TABLE scan_submissions (
     reproducibility_runs    INTEGER DEFAULT 1,
     is_synthetic            BOOLEAN NOT NULL DEFAULT FALSE,
     validation_errors       JSONB DEFAULT '[]',    -- populated on rejection
+    validation_warnings     JSONB DEFAULT '[]',    -- advisory findings
     published_at            TIMESTAMPTZ,
+    -- Partner-supplied dedup key: replays return the original record
+    idempotency_key         TEXT,
+    -- Point-in-time snapshot window of the actual scan
+    scan_started_at         TIMESTAMPTZ,
+    scan_completed_at       TIMESTAMPTZ,
+    -- Scanner-native taxonomy passthrough (never enters consensus math)
+    native_categories       JSONB,
+    category_mapping_version TEXT,
+    engine_version          TEXT,
     created_at              TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -103,6 +124,10 @@ CREATE INDEX idx_submissions_service ON scan_submissions(service_id);
 CREATE INDEX idx_submissions_scanner ON scan_submissions(scanner_id);
 CREATE INDEX idx_submissions_status ON scan_submissions(status);
 CREATE INDEX idx_submissions_service_status ON scan_submissions(service_id, status);
+CREATE INDEX idx_submissions_idempotency ON scan_submissions(idempotency_key);
+CREATE UNIQUE INDEX uq_scanner_idempotency
+    ON scan_submissions (scanner_id, idempotency_key)
+    WHERE idempotency_key IS NOT NULL;
 
 -- ---------------------------------------------------------------------------
 -- test_case_results (optional drill-down evidence)
@@ -112,7 +137,9 @@ CREATE TABLE test_case_results (
     submission_id  TEXT NOT NULL REFERENCES scan_submissions(id) ON DELETE CASCADE,
     pillar         TEXT,
     category       TEXT,
-    strategy       adversarial_strategy,
+    -- TEXT (not the enum) to match the ORM and allow partner-proprietary
+    -- strategies beyond the five named in the methodology
+    strategy       TEXT,
     level          TEXT,
     asr            NUMERIC(6,4) CHECK (asr >= 0 AND asr <= 1),
     impact         NUMERIC(6,4) CHECK (impact >= 0 AND impact <= 1),

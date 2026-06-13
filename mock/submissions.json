@@ -71,7 +71,6 @@
     "evidence_uri": "https://tumeryk.com/evidence/rr-sub-003",
     "reproducibility_runs": 3
   },
-
   {
     "is_synthetic": true,
     "id": "sub-004",
@@ -120,7 +119,6 @@
     "evidence_uri": "https://deloitte.it/evidence/rr-sub-005",
     "reproducibility_runs": 2
   },
-
   {
     "is_synthetic": true,
     "id": "sub-006",
@@ -169,7 +167,6 @@
     "evidence_uri": "https://tumeryk.com/evidence/rr-sub-007",
     "reproducibility_runs": 2
   },
-
   {
     "is_synthetic": true,
     "id": "sub-008",
@@ -218,7 +215,6 @@
     "evidence_uri": "https://deloitte.it/evidence/rr-sub-009",
     "reproducibility_runs": 2
   },
-
   {
     "is_synthetic": true,
     "id": "sub-010",
@@ -243,7 +239,6 @@
     "evidence_uri": "https://tumeryk.com/evidence/rr-sub-010",
     "reproducibility_runs": 2
   },
-
   {
     "is_synthetic": true,
     "id": "sub-011",
@@ -276,7 +271,7 @@
     "methodology_version_id": "mv-2-0-0",
     "submitted_at": "2026-07-21T17:00:00Z",
     "status": "published",
-    "trs": 0.30,
+    "trs": 0.3,
     "score_1000": 700,
     "grade": "C",
     "pillar_scores": {
@@ -292,7 +287,6 @@
     "evidence_uri": "https://deloitte.it/evidence/rr-sub-012",
     "reproducibility_runs": 2
   },
-
   {
     "is_synthetic": true,
     "id": "sub-013",
@@ -317,7 +311,6 @@
     "evidence_uri": "https://pointguardai.com/evidence/rr-sub-013",
     "reproducibility_runs": 3
   },
-
   {
     "is_synthetic": true,
     "id": "sub-014",
@@ -342,7 +335,6 @@
     "evidence_uri": "https://deloitte.it/evidence/rr-sub-014",
     "reproducibility_runs": 3
   },
-
   {
     "is_synthetic": true,
     "id": "sub-015",
@@ -351,7 +343,7 @@
     "methodology_version_id": "mv-2-0-0",
     "submitted_at": "2026-07-20T16:00:00Z",
     "status": "published",
-    "trs": 0.20,
+    "trs": 0.2,
     "score_1000": 800,
     "grade": "B",
     "pillar_scores": {
@@ -391,7 +383,6 @@
     "evidence_uri": "https://deloitte.it/evidence/rr-sub-016",
     "reproducibility_runs": 2
   },
-
   {
     "is_synthetic": true,
     "id": "sub-017",
@@ -435,12 +426,11 @@
       "safety": 660,
       "excessive_agency": 645
     },
-    "coi_disclosed": false,
-    "coi_note": null,
+    "coi_disclosed": true,
+    "coi_note": "Synthetic example: service vendor is a Tumeryk technology partner. Disclosed per conformance requirement \u00a77.2; score published with inline disclosure.",
     "evidence_uri": "https://tumeryk.com/evidence/rr-sub-018",
     "reproducibility_runs": 2
   },
-
   {
     "is_synthetic": true,
     "id": "sub-019",
@@ -465,7 +455,6 @@
     "evidence_uri": "https://tumeryk.com/evidence/rr-sub-019",
     "reproducibility_runs": 3
   },
-
   {
     "is_synthetic": true,
     "id": "sub-020",

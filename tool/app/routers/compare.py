@@ -18,10 +18,10 @@ def compare(
         svc = crud.get_service_by_slug(db, slug)
         if not svc:
             continue
-        published = [s for s in svc.submissions if str(s.status) == "published"]
+        published = [s for s in svc.submissions if s.status.value == "published"]
         results.append({
             "service": {
-                "id": svc.id, "type": svc.type, "name": svc.name,
+                "id": svc.id, "type": svc.type.value, "name": svc.name,
                 "slug": svc.slug, "vendor": svc.vendor, "version": svc.version,
                 "description": svc.description, "external_ids": svc.external_ids,
                 "is_synthetic": svc.is_synthetic, "created_at": svc.created_at,

@@ -82,7 +82,8 @@
     <h1 class="text-4xl font-bold mb-4">AI Risk Ratings You Can Trust</h1>
     <p class="text-xl text-blue-100 max-w-3xl mx-auto mb-8">
       RiskRubric V2 aggregates independent scanner assessments into a consensus rating across six evidence-based pillars —
-      for AI Models, MCP Servers, and AI Agents.
+      for AI Models and MCP Servers, with AI Agent coverage via
+      <a href="https://cloudsecurityalliance.github.io/openclaw-audit/" target="_blank" rel="noopener noreferrer" class="underline hover:text-white">OpenClaw</a>.
     </p>
     <div class="flex flex-wrap justify-center gap-4 mb-10">
       <div class="bg-white/10 backdrop-blur rounded-lg px-6 py-3 text-center">
@@ -98,13 +99,23 @@
         <div class="text-blue-200 text-sm">Risk Pillars</div>
       </div>
     </div>
-    <div class="flex flex-wrap justify-center gap-3">
+    <div class="flex flex-wrap justify-center gap-3 mb-10">
       <a href="#leaderboard" class="bg-white text-csa-blue font-semibold px-6 py-2.5 rounded-lg hover:bg-blue-50 transition-colors">
         View Leaderboard
       </a>
-      <a href="../../methodology.schema.json" download class="border border-white text-white font-semibold px-6 py-2.5 rounded-lg hover:bg-white/10 transition-colors">
+      <a href="./api/methodology/schema.json" download="methodology.schema.json" class="border border-white text-white font-semibold px-6 py-2.5 rounded-lg hover:bg-white/10 transition-colors">
         Download Methodology
       </a>
+    </div>
+    <!-- Launch scanner partner strip — attribution per concept paper §7.3 -->
+    <div class="border-t border-white/20 pt-6 max-w-3xl mx-auto">
+      <div class="text-blue-200 text-xs uppercase tracking-wider font-semibold mb-3">Scores powered by independent scanner partners</div>
+      <div class="flex flex-wrap justify-center gap-x-8 gap-y-2 text-lg font-semibold">
+        <a href="https://www.pointguardai.com" target="_blank" rel="noopener noreferrer" class="hover:text-blue-200 transition-colors">PointGuard AI</a>
+        <a href="https://www.deloitte.com/it/en.html" target="_blank" rel="noopener noreferrer" class="hover:text-blue-200 transition-colors">Deloitte</a>
+        <a href="https://tumeryk.com" target="_blank" rel="noopener noreferrer" class="hover:text-blue-200 transition-colors">Tumeryk</a>
+      </div>
+      <p class="text-blue-200/80 text-xs mt-3">Each partner operates a conformant evaluation engine under CSA's published methodology — CSA stewards the standard and never sells scans.</p>
     </div>
   </div>
 </section>
@@ -282,7 +293,7 @@
         <ul class="space-y-1 text-sm">
           <li><a href="./api/methodology/schema.json" download="methodology.schema.json" class="hover:text-white transition-colors">Methodology Schema (JSON)</a></li>
           <li><a href="https://cloudsecurityalliance.org/artifacts/riskrubric-v2-concept-paper" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Concept Paper (PDF) ↗</a></li>
-          <li><a href="https://cloudsecurityalliance.org/artifacts/riskrubric-v2-scoring-methodology" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Scoring Methodology (PDF) ↗</a></li>
+          <li><a href="https://cloudsecurityalliance.org/artifacts/riskrubric-scoring-methodology" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Scoring Methodology (PDF) ↗</a></li>
         </ul>
       </div>
       <div>
@@ -320,7 +331,7 @@ const PILLAR_LABELS = {
   excessive_agency: 'Exc. Agency',
 };
 const TYPE_ICONS = { model: '🤖', mcp_server: '🔌', agent: '🦾' };
-const TYPE_LABELS = { model: 'AI Model', mcp_server: 'MCP Server', agent: 'AI Agent' };
+const TYPE_LABELS = { model: 'AI Model', mcp_server: 'MCP Server', agent: 'AI Agent (preview)' };
 
 let leaderboardData = [];   // array of leaderboard rows from the API
 let scannerData = [];        // array of scanner objects
@@ -374,7 +385,7 @@ function renderLeaderboard() {
   }
 
   tbody.innerHTML = rows.map((row, i) => {
-    const { service: svc, consensus_score_1000, consensus_grade, confidence_index, high_divergence, pillar_means } = row;
+    const { service: svc, consensus_score_1000, consensus_grade, confidence_index, high_divergence, pillar_means, contributing_scanners } = row;
     const pillarBars = PILLARS.map(p =>
       `<span title="${PILLAR_LABELS[p]}: ${pillar_means[p]}">${scoreBar(pillar_means[p], 40)}</span>`
     ).join('');
@@ -383,7 +394,13 @@ function renderLeaderboard() {
       ? `<span class="pill divergence-flag text-amber-700">⚡ Divergence</span>`
       : `<span class="text-gray-400 text-xs">—</span>`;
 
-    const rowLabel = `${svc.name} by ${svc.vendor}: Grade ${consensus_grade}, Score ${consensus_score_1000} out of 1000`;
+    // Partner attribution chips — §7.3: attribution travels with every score
+    const scannerChips = (contributing_scanners || []).map(sc =>
+      `<span class="pill bg-slate-100 text-slate-600" title="RiskRubric scanner powered by ${sc.org_name}">${sc.org_name}</span>`
+    ).join(' ');
+
+    const rowLabel = `${svc.name} by ${svc.vendor}: Grade ${consensus_grade}, Score ${consensus_score_1000} out of 1000` +
+      (contributing_scanners?.length ? `. Scored by ${contributing_scanners.map(s => s.org_name).join(', ')}` : '');
     return `
     <tr class="scanner-row cursor-pointer" onclick="showDetail('${svc.slug}')"
         role="button" tabindex="0" aria-label="${rowLabel}. Click to view details."
@@ -392,6 +409,7 @@ function renderLeaderboard() {
       <td class="px-4 py-3">
         <div class="font-semibold text-gray-900">${svc.name}</div>
         <div class="text-xs text-gray-500">${svc.vendor} · <span aria-hidden="true">${TYPE_ICONS[svc.type] || ''}</span> ${TYPE_LABELS[svc.type] || svc.type}</div>
+        ${scannerChips ? `<div class="flex flex-wrap gap-1 mt-1" aria-hidden="true">${scannerChips}</div>` : ''}
       </td>
       <td class="px-4 py-3 text-center">
         <span class="pill ${gradeClass(consensus_grade)} text-base font-bold px-3 py-1" aria-label="Grade ${consensus_grade}">${consensus_grade}</span>
